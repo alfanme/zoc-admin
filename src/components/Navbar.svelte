@@ -16,11 +16,11 @@
 
 <div>
     <nav>
-        <h1>ZOC [Admin App]</h1>
+        <h1>ZOC Admin</h1>
         {#if failed}
-            <p role="alert">Gagal log out. Coba lagi.</p>
+            <p role="alert">Gagal keluar. Coba lagi.</p>
         {/if}
-        <button on:click={handleLogout}>Log out</button>
+        <button on:click={handleLogout}>Keluar</button>
     </nav>
 </div>
 

@@ -22,7 +22,7 @@
 
 <div>
     <form on:submit|preventDefault={handleLogin}>
-        <h1>ZOC [Admin App]</h1>
+        <h1>ZOC Admin</h1>
         <label for="email">Email</label>
         <input id="email" bind:value={email} type="email" autocomplete="username" required>
         <label for="password">Kata sandi</label>

@@ -16,25 +16,25 @@
 {:else if $printSelection.offline}
     <Offline />
 {:else if $printSelection.failed}
-    <p>Gagal memuat alamat terpilih. Muat ulang halaman ini.</p>
+    <p>Gagal memuat daftar print. Muat ulang halaman ini.</p>
 {:else if $printSelection.items.length}
     {#each $printSelection.items as item (item.id)}
         <CardSelectedAlamat data={item} handleDelete={() => itemToDelete = item} />
     {/each}
 {:else}
-    <p>Belum ada alamat terpilih untuk di-print ...</p>
+    <p>Daftar print masih kosong.</p>
 {/if}
 
 {#if itemToDelete}
     <DeleteDialog
         title="Hapus dari daftar print?"
-        successMessage="Alamat dihapus dari daftar print"
+        successMessage="Dihapus dari daftar print"
         onDelete={() => removeFromPrintSelection(itemToDelete.id)}
         onClose={() => itemToDelete = null}
     >
         <p><b>{itemToDelete.penerima.nama}</b></p>
         <p>Pengirim: {itemToDelete.pengirim.nama}</p>
-        <p>Jumlah: {itemToDelete.jumlah}</p>
+        <p>{itemToDelete.jumlah} label</p>
         <p class="note">Data pelanggan tetap tersimpan.</p>
     </DeleteDialog>
 {/if}

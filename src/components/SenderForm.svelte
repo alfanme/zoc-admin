@@ -13,7 +13,7 @@
 
     const options = [
         'Pempek Zaskia',
-        'Custom'
+        'Pengirim lain'
     ]
     let selected = 'Pempek Zaskia'
 
@@ -22,20 +22,20 @@
 
     const handleSave = () => addToPrintSelection({
         penerima: address,
-        pengirim: selected === 'Custom'
+        pengirim: selected === 'Pengirim lain'
             ? {nama, hp: hp ? `HP. ${hp}` : '', keterangan}
             : PEMPEK_ZASKIA,
         jumlah
     })
 </script>
 
-<FormDialog submitLabel="Selesai" successMessage="Alamat masuk daftar print" onSave={handleSave} {onClose}>
-    <h1>Penerima:</h1>
+<FormDialog submitLabel="Tambah" successMessage="{address.nama} masuk daftar print" onSave={handleSave} {onClose}>
+    <h1>Tambah ke daftar print</h1>
     <p><b>{address.nama}</b></p>
     <p>Hp. {address.hp}</p>
     <p>{address.alamat}</p>
 
-    <h1 class="h1-second">Pilih Pengirim:</h1>
+    <h1 class="h1-second">Pengirim</h1>
     <div class="radio-wrapper">
         {#each options as value}
             <label>
@@ -45,13 +45,13 @@
         {/each}
     </div>
 
-    {#if selected === 'Custom'}
-    <input class='field' bind:value={nama} type="text" placeholder="Nama Pengirim" required>
-    <input class='field' bind:value={hp} type="text" placeholder="No. Hp Pengirim (optional)">
-    <input class='field field-bottom' bind:value={keterangan} type="text" placeholder="Keterangan (optional)">
+    {#if selected === 'Pengirim lain'}
+    <input class='field' bind:value={nama} type="text" placeholder="Nama pengirim" required>
+    <input class='field' bind:value={hp} type="text" placeholder="No. HP pengirim (boleh kosong)">
+    <input class='field field-bottom' bind:value={keterangan} type="text" placeholder="Keterangan (boleh kosong)">
     {/if}
 
-    <h1>Jumlah alamat</h1>
+    <h1>Jumlah label</h1>
     <div class="amount-wrapper">
         <button type="button" on:click={() => jumlah = Math.max(1, jumlah - 1)}>
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-minus"><line x1="5" y1="12" x2="19" y2="12"></line></svg>

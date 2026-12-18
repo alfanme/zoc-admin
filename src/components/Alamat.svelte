@@ -57,11 +57,11 @@
 <section>
     <main>
         <div class='alamat-header'>
-            <h1>Temukan Alamat</h1>
-            <button on:click={() => dialog = {type: 'add'}}>TAMBAH DATA</button>
+            <h1>Pelanggan</h1>
+            <button on:click={() => dialog = {type: 'add'}}>Pelanggan baru</button>
         </div>
         <div class='search-container'>
-            <input bind:value={search} type="text" placeholder='Cari nama pelanggan'>
+            <input bind:value={search} type="text" placeholder='Cari nama pelanggan' aria-label='Cari pelanggan'>
             {#if search.length}
             <button on:click={handleResetSearch} class='reset-button'><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
             {/if}
@@ -73,9 +73,9 @@
         {:else if $addressBook.offline}
             <Offline />
         {:else if $addressBook.failed}
-            <p class='no-data' role='alert'>Gagal memuat alamat. Muat ulang halaman ini.</p>
+            <p class='no-data' role='alert'>Gagal memuat pelanggan. Muat ulang halaman ini.</p>
         {:else}
-            <p class='found'>Ditemukan {filtered.length} dari {$addressBook.items.length} alamat</p>
+            <p class='found'>{search ? `${filtered.length} dari ` : ''}{$addressBook.items.length} pelanggan</p>
             <div class='alamat-wrapper'>
                 {#if filtered.length}
                     {#each filtered as address (address.id)}
@@ -87,18 +87,18 @@
                         />
                     {/each}
                 {:else}
-                    <p class='no-data'>Data tidak ditemukan...</p>
+                    <p class='no-data'>{search ? `"${search.trim()}" tidak ditemukan.` : 'Belum ada pelanggan.'}</p>
                 {/if}
             </div>
         {/if}
     </main>
     <aside>
         <div class='alamat-header'>
-            <h1>Alamat Terpilih</h1>
+            <h1>Daftar print</h1>
             <div class='button-group'>
-                <button on:click={handlePrint}>PRINT</button>
+                <button on:click={handlePrint}>Kertas A4</button>
                 <button on:click={handleDownload} disabled={isDownloading}>
-                    {isDownloading ? 'Membuat PDF...' : 'DOWNLOAD'}
+                    {isDownloading ? 'Membuat PDF...' : 'Label 76 mm'}
                 </button>
             </div>
         </div>
@@ -110,8 +110,8 @@
     <SenderForm address={dialog.address} onClose={closeDialog} />
 {:else if dialog?.type === 'delete'}
     <DeleteDialog
-        title="Hapus alamat ini?"
-        successMessage="Alamat dihapus"
+        title="Hapus pelanggan ini?"
+        successMessage="Pelanggan dihapus"
         onDelete={() => deleteAddress(dialog.address.id)}
         onClose={closeDialog}
     >
@@ -121,7 +121,7 @@
         {#if labelsToPrint}
             <p class="note"><b>Masih ada di daftar print.</b> {labelsToPrint} label tetap tercetak, kecuali dihapus juga dari daftar print.</p>
         {/if}
-        <p class="note">Data yang dihapus tidak bisa dikembalikan.</p>
+        <p class="note">Tidak bisa dikembalikan. Data pelanggan ini terhapus selamanya.</p>
     </DeleteDialog>
 {:else if dialog}
     <AlamatForm address={dialog.address} onClose={closeDialog} />

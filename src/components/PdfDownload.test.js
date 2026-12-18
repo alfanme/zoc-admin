@@ -39,23 +39,23 @@ afterEach(() => unmount(page));
 test('the button is busy until the PDF is ready, then a toast says so', async () => {
     let finish;
     downloadPdf.mockReturnValue(new Promise(resolve => finish = resolve));
-    button('DOWNLOAD').click();
+    button('Label 76 mm').click();
     await settle();
     expect(button('Membuat PDF...').disabled).toBe(true);
     expect(toast.success).not.toHaveBeenCalled();
 
     finish();
     await settle();
-    expect(button('DOWNLOAD').disabled).toBe(false);
+    expect(button('Label 76 mm').disabled).toBe(false);
     expect(toast.success).toHaveBeenCalledExactlyOnceWith('PDF label siap');
 });
 
 test('a failed PDF shows an error toast and can be tried again', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     downloadPdf.mockRejectedValue(new Error('500'));
-    button('DOWNLOAD').click();
+    button('Label 76 mm').click();
     await settle();
     expect(toast.error.mock.calls[0][0]).toContain('PDF gagal dibuat');
     expect(toast.success).not.toHaveBeenCalled();
-    expect(button('DOWNLOAD').disabled).toBe(false);
+    expect(button('Label 76 mm').disabled).toBe(false);
 });
