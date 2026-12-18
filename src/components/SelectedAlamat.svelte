@@ -1,24 +1,12 @@
 <script>
     import {printSelection, removeFromPrintSelection} from '../database/printSelection'
     import CardSelectedAlamat from './CardSelectedAlamat.svelte'
+    import DeleteDialog from './DeleteDialog.svelte'
     import Loading from './Loading.svelte'
 
-    let deleteFailed = false
-
-    const handleDelete = async (id) => {
-        deleteFailed = false
-        try {
-            await removeFromPrintSelection(id)
-        } catch (error) {
-            console.error(error)
-            deleteFailed = true
-        }
-    }
+    // The item waiting for the user to confirm its removal.
+    let itemToDelete = null
 </script>
-
-{#if deleteFailed}
-    <p role="alert">Gagal menghapus alamat terpilih. Coba lagi.</p>
-{/if}
 
 {#if $printSelection.loading}
     <div>
@@ -28,10 +16,23 @@
     <p>Gagal memuat alamat terpilih. Muat ulang halaman ini.</p>
 {:else if $printSelection.items.length}
     {#each $printSelection.items as item (item.id)}
-        <CardSelectedAlamat data={item} handleDelete={() => handleDelete(item.id)} />
+        <CardSelectedAlamat data={item} handleDelete={() => itemToDelete = item} />
     {/each}
 {:else}
     <p>Belum ada alamat terpilih untuk di-print ...</p>
+{/if}
+
+{#if itemToDelete}
+    <DeleteDialog
+        title="Hapus dari daftar print?"
+        onDelete={() => removeFromPrintSelection(itemToDelete.id)}
+        onClose={() => itemToDelete = null}
+    >
+        <p><b>{itemToDelete.penerima.nama}</b></p>
+        <p>Pengirim: {itemToDelete.pengirim.nama}</p>
+        <p>Jumlah: {itemToDelete.jumlah}</p>
+        <p class="note">Data pelanggan tetap tersimpan.</p>
+    </DeleteDialog>
 {/if}
 
 <style>
