@@ -85,6 +85,11 @@ textarea {
     background: var(--blue);
 }
 
+.button.tinted {
+    color: var(--blue);
+    background: var(--tint);
+}
+
 .button.danger {
     color: #fff;
     background: var(--red);
@@ -105,6 +110,10 @@ textarea {
         background: var(--blue-hover);
     }
 
+    .button.tinted:hover {
+        background: var(--tint-hover);
+    }
+
     .button.danger:hover {
         background: var(--red-hover);
     }
@@ -123,6 +132,10 @@ textarea {
     background: var(--blue-active);
 }
 
+.button.tinted:active {
+    background: var(--tint-active);
+}
+
 .button.danger:active {
     background: var(--red-active);
 }
@@ -138,7 +151,8 @@ textarea {
     transition: none;
 }
 
-.button.primary:focus-visible {
+.button.primary:focus-visible,
+.button.tinted:focus-visible {
     background: var(--blue-focus);
 }
 
@@ -152,6 +166,26 @@ textarea {
     color: #8a8a8a;
     background: #f3f3f3;
     cursor: default;
+}
+
+/* A number inside a button. */
+.badge {
+    min-width: 1.5rem;
+    height: 1.5rem;
+    padding: 0 5px;
+    border-radius: 99px;
+    display: inline-grid;
+    place-items: center;
+    color: var(--blue);
+    background: #fff;
+    font-size: 0.875rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.tinted:not(:focus-visible) .badge {
+    color: #fff;
+    background: var(--blue);
 }
 
 /* For a button that keeps keyboard focus while it can't be used. */
