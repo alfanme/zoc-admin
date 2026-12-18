@@ -29,7 +29,7 @@
     })
 </script>
 
-<FormDialog submitLabel="Selesai" onSave={handleSave} {onClose}>
+<FormDialog submitLabel="Selesai" successMessage="Alamat masuk daftar print" onSave={handleSave} {onClose}>
     <h1>Penerima:</h1>
     <p><b>{address.nama}</b></p>
     <p>Hp. {address.hp}</p>

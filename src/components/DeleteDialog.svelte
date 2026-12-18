@@ -2,6 +2,7 @@
     import FormDialog from './FormDialog.svelte'
 
     export let title
+    export let successMessage
     export let onDelete
     export let onClose
 </script>
@@ -9,6 +10,7 @@
 <FormDialog
     submitLabel="Hapus"
     busyLabel="Menghapus..."
+    {successMessage}
     errorMessage="Gagal menghapus. Coba lagi."
     accent="red"
     onSave={onDelete}

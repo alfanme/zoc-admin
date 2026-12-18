@@ -1,11 +1,14 @@
 import { flushSync, mount, unmount } from 'svelte';
+import { toast } from 'svelte-sonner';
 import { afterEach, expect, test, vi } from 'vitest';
 import FormDialog from './FormDialog.svelte';
+
+vi.mock('svelte-sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() }, Toaster: () => {} }));
 
 let dialog;
 const open = (onSave) => {
     const onClose = vi.fn();
-    dialog = mount(FormDialog, { target: document.body, props: { submitLabel: 'Simpan', onSave, onClose } });
+    dialog = mount(FormDialog, { target: document.body, props: { submitLabel: 'Simpan', successMessage: 'Tersimpan', onSave, onClose } });
     flushSync();
     return onClose;
 };
@@ -15,6 +18,7 @@ const settle = () => new Promise(resolve => setTimeout(resolve));
 afterEach(async () => {
     if (dialog) await unmount(dialog);
     dialog = undefined;
+    vi.clearAllMocks();
 });
 
 test('closes only after the save succeeds', async () => {
@@ -23,11 +27,13 @@ test('closes only after the save succeeds', async () => {
     submit();
     await settle();
     expect(onClose).not.toHaveBeenCalled();
+    expect(toast.success).not.toHaveBeenCalled();
     expect(document.querySelector('.save').disabled).toBe(true);
 
     finish();
     await settle();
     expect(onClose).toHaveBeenCalledOnce();
+    expect(toast.success).toHaveBeenCalledExactlyOnceWith('Tersimpan');
 });
 
 test('stays open with an error when the save fails', async () => {
@@ -38,6 +44,7 @@ test('stays open with an error when the save fails', async () => {
     expect(onClose).not.toHaveBeenCalled();
     expect(document.querySelector('[role=alert]').textContent).toContain('Gagal menyimpan');
     expect(document.querySelector('.save').disabled).toBe(false);
+    expect(toast.error).not.toHaveBeenCalled();
 });
 
 test('a save that finishes after the dialog was closed does not close another one', async () => {
@@ -51,4 +58,19 @@ test('a save that finishes after the dialog was closed does not close another on
     finish();
     await settle();
     expect(onClose).not.toHaveBeenCalled();
+});
+
+test('a save that fails after the dialog was closed shows an error toast', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    let fail;
+    open(() => new Promise((_, reject) => fail = reject));
+    submit();
+    await settle();
+    await unmount(dialog);
+    dialog = undefined;
+
+    fail(new Error('permission-denied'));
+    await settle();
+    expect(toast.error).toHaveBeenCalledOnce();
+    expect(toast.success).not.toHaveBeenCalled();
 });

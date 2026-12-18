@@ -25,6 +25,7 @@
 {#if itemToDelete}
     <DeleteDialog
         title="Hapus dari daftar print?"
+        successMessage="Alamat dihapus dari daftar print"
         onDelete={() => removeFromPrintSelection(itemToDelete.id)}
         onClose={() => itemToDelete = null}
     >

@@ -11,6 +11,7 @@
 
 <FormDialog
     submitLabel={address ? 'Edit ke database' : 'Tambah ke database'}
+    successMessage={address ? 'Alamat diperbarui' : 'Alamat ditambahkan'}
     accent={address ? 'orange' : undefined}
     onSave={() => saveAddress(draft)}
     {onClose}
