@@ -7,7 +7,7 @@
     export let hp = ''
     export let alamat = ''
     export let pengirim = ''
-    // The number of labels to print, shown beside the name.
+    // The number of labels to print, shown beside the name. The slot replaces it.
     export let jumlah = 0
     // Cuts a long address after two lines.
     export let short = false
@@ -16,11 +16,13 @@
 </script>
 
 <div class="customer" class:boxed>
-    <div class="head">
+    <div class="head" class:centered={$$slots.default}>
         <p class="nama">{nama}</p>
-        {#if jumlah}
-            <span class="jumlah">{jumlah} label</span>
-        {/if}
+        <slot>
+            {#if jumlah}
+                <span class="jumlah">{jumlah} label</span>
+            {/if}
+        </slot>
     </div>
     {#if hp}
         <p class="line hp"><Icon name="phone" /><span>{hp}</span></p>
@@ -59,6 +61,10 @@
         justify-content: space-between;
         align-items: flex-start;
         gap: 10px;
+    }
+
+    .centered {
+        align-items: center;
     }
 
     .nama {
