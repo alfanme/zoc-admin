@@ -6,15 +6,22 @@ import { getToken } from './session';
 // The addresses chosen for printing, in the order they were chosen.
 export const printSelection = liveList(query(collection(db, 'terpilih'), orderBy('key')));
 
+// Whether a print list item is for this customer. Items saved before they held the
+// customer's id are matched by their details.
+export const isFor = (item, customer) => item.alamatId
+    ? item.alamatId === customer.id
+    : ['nama', 'hp', 'alamat'].every(field => item.penerima[field] === customer[field]);
+
 export const addToPrintSelection = async ({ penerima, pengirim, jumlah }) => {
     if (!Number.isInteger(jumlah) || jumlah < 1) {
         throw new Error('Jumlah alamat harus bilangan bulat, minimal 1.');
     }
 
-    const { nama, hp = '', alamat = '' } = penerima;
+    const { id, nama, hp = '', alamat = '' } = penerima;
     await addDoc(collection(db, 'terpilih'), {
         key: Date.now(),
         jumlah,
+        alamatId: id,
         penerima: { nama, hp, alamat },
         pengirim,
     });

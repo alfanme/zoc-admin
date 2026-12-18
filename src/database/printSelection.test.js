@@ -30,6 +30,7 @@ test('a valid choice is saved with only the recipient details', async () => {
     expect(addDoc.mock.calls[0][1]).toEqual({
         key: expect.any(Number),
         jumlah: 2,
+        alamatId: 'a1',
         penerima: { nama: 'Budi', hp: '0812', alamat: 'Jl. Mawar 1' },
         pengirim,
     });
