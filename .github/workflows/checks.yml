@@ -24,6 +24,9 @@ jobs:
       - name: Build site
         run: yarn build
 
+      - name: Test site
+        run: yarn test
+
   functions:
     name: Check functions
     runs-on: ubuntu-latest
