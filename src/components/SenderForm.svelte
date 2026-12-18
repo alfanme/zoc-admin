@@ -1,11 +1,12 @@
 <script>
     import {onDestroy} from 'svelte'
     import {addToPrintSelection} from '../database/printSelection'
-    import {results, idToEdit} from '../store'
+    import {addressBook} from '../database/addressBook'
+    import {idToEdit} from '../store'
 
     export let handleSenderModal
 
-    const penerima = $results.find(result => result.id === $idToEdit).data()
+    const penerima = $addressBook.items.find(item => item.id === $idToEdit)
 
     const PEMPEK_ZASKIA = {
         nama: 'Pempek Zaskia',

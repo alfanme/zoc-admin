@@ -1,8 +1,6 @@
 <script>
-    import {onMount, onDestroy} from 'svelte'
     import {push} from 'svelte-spa-router'
-    import {collection, onSnapshot, orderBy, query} from 'firebase/firestore'
-    import {db} from '../database/firebase'
+    import {addressBook, deleteAddress, searchByName} from '../database/addressBook'
     import {downloadPdf} from '../database/printSelection'
     import Navbar from './Navbar.svelte'
     import CardAlamat from './CardAlamat.svelte'
@@ -11,31 +9,23 @@
     import SenderForm from './SenderForm.svelte'
     import SelectedAlamat from './SelectedAlamat.svelte'
     import Loading from './Loading.svelte'
-    import {results, showAddModal, showEditModal, showSenderModal} from '../store'
+    import {showAddModal, showEditModal, showSenderModal} from '../store'
 
     let search = ''
 
-    let unsubscribe
-    let isLoadingAddresses = true;
-    
-    onMount(() => {
-        unsubscribe = onSnapshot(query(collection(db, 'alamat'), orderBy('key', 'desc')), data => {
-            $results = data.docs
-            console.log('-- onSnapshot --', $results)
-            isLoadingAddresses = false
-        })
-    })
+    $: filtered = searchByName($addressBook.items, search)
 
-    onDestroy(() => {
-        unsubscribe()
-        console.log('-- unsubscribed from onSnapshot --', unsubscribe)
-    })
+    let deleteFailed = false
 
-    $: filtered = $results.filter(result => {
-        let s = search.toLowerCase()
-        let r = result.data()
-        return ( r.nama.toLowerCase().indexOf(s) !== -1 )
-    })
+    const handleDelete = async (id) => {
+        deleteFailed = false
+        try {
+            await deleteAddress(id)
+        } catch (error) {
+            console.error(error)
+            deleteFailed = true
+        }
+    }
 
     const handleResetSearch = () => {
         search = ''
@@ -88,16 +78,21 @@
             <button on:click={handleResetSearch} class='reset-button'><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
             {/if}
         </div>
-        {#if isLoadingAddresses}
+        {#if $addressBook.loading}
             <div class='loading-container'>
                 <Loading />
             </div>
+        {:else if $addressBook.failed}
+            <p class='no-data' role='alert'>Gagal memuat alamat. Muat ulang halaman ini.</p>
         {:else}
-            <p class='found'>Ditemukan {filtered.length} dari {$results.length} alamat</p>
+            <p class='found'>Ditemukan {filtered.length} dari {$addressBook.items.length} alamat</p>
+            {#if deleteFailed}
+                <p role="alert">Gagal menghapus alamat. Coba lagi.</p>
+            {/if}
             <div class='alamat-wrapper'>
                 {#if filtered.length}
-                    {#each filtered as flt }
-                        <CardAlamat id={flt.id} penerima={flt.data()} {handleEditModal} {handleSenderModal} />
+                    {#each filtered as address (address.id)}
+                        <CardAlamat penerima={address} handleDelete={() => handleDelete(address.id)} {handleEditModal} {handleSenderModal} />
                     {/each}
                 {:else}
                     <p class='no-data'>Data tidak ditemukan...</p>

@@ -1,44 +1,49 @@
 <script>
-    import {doc, updateDoc} from 'firebase/firestore'
-    import {db} from '../database/firebase'
-    import {results, idToEdit} from '../store'
-
+    import {onDestroy} from 'svelte'
+    import {addressBook, saveAddress} from '../database/addressBook'
+    import {idToEdit} from '../store'
 
     export let handleEditModal
 
-    let dataToEdit = []
+    const address = {...$addressBook.items.find(item => item.id === $idToEdit)}
 
-    $results.map(result => {
-        if(result.id === $idToEdit) {
-            dataToEdit = result.data()
+    let isSaving = false
+    let errorMessage = ''
+
+    // Closing the dialog does not stop a save that is still waiting for a connection.
+    let isOpen = true
+    onDestroy(() => isOpen = false)
+
+    const handleSubmit = async () => {
+        isSaving = true
+        errorMessage = ''
+        try {
+            await saveAddress(address)
+            if (isOpen) handleEditModal()
+        } catch (error) {
+            console.error(error)
+            errorMessage = 'Gagal menyimpan. Pastikan semua kolom terisi, lalu coba lagi.'
         }
-    })
-
-    const editAlamat = () => {
-        updateDoc(doc(db, 'alamat', $idToEdit), {
-            nama: dataToEdit.nama,
-            hp: dataToEdit.hp,
-            alamat: dataToEdit.alamat
-        })
-        dataToEdit = []
-        $idToEdit = ''
-        handleEditModal()
+        isSaving = false
     }
 </script>
 
 <section on:click|self={handleEditModal}>
-    <div class="card">
+    <form class="card" on:submit|preventDefault={handleSubmit}>
         <div class="input-wrapper">
             <h1>Edit Data Pelanggan</h1>
-            <input bind:value={dataToEdit.nama} type="text" placeholder="Nama" required>
-            <input bind:value={dataToEdit.hp} type="text" placeholder="No. Hp" required>
-            <textarea bind:value={dataToEdit.alamat} placeholder='Alamat' required></textarea>
+            <input bind:value={address.nama} type="text" placeholder="Nama" required>
+            <input bind:value={address.hp} type="text" placeholder="No. Hp" required>
+            <textarea bind:value={address.alamat} placeholder='Alamat' required></textarea>
+            {#if errorMessage}
+                <p role="alert">{errorMessage}</p>
+            {/if}
         </div>
         <div class="button-wrapper">
-            <button on:click={handleEditModal} class="cancel">Batalkan</button>
-            <button on:click={editAlamat} class="edit">Edit ke database</button>
+            <button type="button" on:click={handleEditModal} class="cancel">{isSaving ? 'Tutup' : 'Batalkan'}</button>
+            <button disabled={isSaving} class="edit">{isSaving ? 'Menyimpan...' : 'Edit ke database'}</button>
         </div>
-    </div>
+    </form>
 </section>
 
 <style>

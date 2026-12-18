@@ -1,37 +1,48 @@
 <script>
-    import {addDoc, collection} from 'firebase/firestore'
-    import {db} from '../database/firebase'
+    import {onDestroy} from 'svelte'
+    import {saveAddress} from '../database/addressBook'
+
     export let handleAddModal
 
-    let nama = ''
-    let hp = ''
-    let alamat = ''
+    const address = {nama: '', hp: '', alamat: ''}
 
-    const addAlamat = () => {
-        const key = new Date().getTime()
-        addDoc(collection(db, 'alamat'), {
-            key, nama, hp, alamat
-        })
-        nama = ''
-        hp = ''
-        alamat = ''
-        handleAddModal()
+    let isSaving = false
+    let errorMessage = ''
+
+    // Closing the dialog does not stop a save that is still waiting for a connection.
+    let isOpen = true
+    onDestroy(() => isOpen = false)
+
+    const handleSubmit = async () => {
+        isSaving = true
+        errorMessage = ''
+        try {
+            await saveAddress(address)
+            if (isOpen) handleAddModal()
+        } catch (error) {
+            console.error(error)
+            errorMessage = 'Gagal menyimpan. Pastikan semua kolom terisi, lalu coba lagi.'
+        }
+        isSaving = false
     }
 </script>
 
 <section on:click|self={handleAddModal}>
-    <div class="card">
+    <form class="card" on:submit|preventDefault={handleSubmit}>
         <div class="input-wrapper">
             <h1>Tambah Data Pelanggan</h1>
-            <input bind:value={nama} type="text" placeholder="Nama" required>
-            <input bind:value={hp} type="text" placeholder="No. Hp" required>
-            <textarea bind:value={alamat} placeholder='Alamat' required></textarea>
+            <input bind:value={address.nama} type="text" placeholder="Nama" required>
+            <input bind:value={address.hp} type="text" placeholder="No. Hp" required>
+            <textarea bind:value={address.alamat} placeholder='Alamat' required></textarea>
+            {#if errorMessage}
+                <p role="alert">{errorMessage}</p>
+            {/if}
         </div>
         <div class="button-wrapper">
-            <button on:click={handleAddModal} class="cancel">Batalkan</button>
-            <button on:click={addAlamat} class="add">Tambah ke database</button>
+            <button type="button" on:click={handleAddModal} class="cancel">{isSaving ? 'Tutup' : 'Batalkan'}</button>
+            <button disabled={isSaving} class="add">{isSaving ? 'Menyimpan...' : 'Tambah ke database'}</button>
         </div>
-    </div>
+    </form>
 </section>
 
 <style>
