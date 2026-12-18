@@ -16,7 +16,7 @@
     {onClose}
 >
     <h2>{address ? 'Ubah pelanggan' : 'Pelanggan baru'}</h2>
-    <input class="field" bind:value={draft.nama} type="text" placeholder="Nama" required>
-    <input class="field" bind:value={draft.hp} type="text" placeholder="No. HP" required>
-    <textarea class="field" bind:value={draft.alamat} placeholder='Alamat' required></textarea>
+    <label>Nama<input class="field" bind:value={draft.nama} type="text" placeholder="Contoh: Budi Santoso" required></label>
+    <label>No. HP<input class="field" bind:value={draft.hp} type="text" inputmode="tel" placeholder="Contoh: 0812-3456-7890" required></label>
+    <label>Alamat<textarea class="field" bind:value={draft.alamat} placeholder="Contoh: Jl. Merdeka No. 12, RT 01/RW 02, Bukit Kecil, Palembang 30135" required></textarea></label>
 </FormDialog>

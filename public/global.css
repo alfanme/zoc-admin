@@ -154,6 +154,13 @@ textarea {
     cursor: default;
 }
 
+/* For a button that keeps keyboard focus while it can't be used. */
+.button[aria-disabled='true']:not(:focus-visible) {
+    color: var(--border);
+    background: var(--background);
+    cursor: default;
+}
+
 /* Typed text stays at 16px: below that, iPhones zoom the page when a field is tapped. */
 .field {
     width: 100%;
