@@ -11,6 +11,7 @@
     import Loading from './Loading.svelte'
     import {clearToasts, showToast} from './Toasts.svelte'
     import Offline from './Offline.svelte'
+    import Icon from './Icon.svelte'
 
     let search = ''
 
@@ -58,12 +59,12 @@
     <main>
         <div class='alamat-header'>
             <h1>Pelanggan</h1>
-            <button class="button" on:click={() => dialog = {type: 'add'}}>Pelanggan baru</button>
+            <button class="button" on:click={() => dialog = {type: 'add'}}><Icon name="user-plus" />Pelanggan baru</button>
         </div>
         <div class='search-container'>
             <input class="field" bind:value={search} type="text" placeholder='Cari nama pelanggan' aria-label='Cari pelanggan'>
             {#if search.length}
-            <button on:click={handleResetSearch} class='button' aria-label='Hapus pencarian'><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+            <button on:click={handleResetSearch} class='button' aria-label='Hapus pencarian'><Icon name="x" /></button>
             {/if}
         </div>
         {#if $addressBook.loading}
@@ -96,9 +97,13 @@
         <div class='alamat-header'>
             <h1>Daftar print</h1>
             <div class='button-group'>
-                <button class="button primary" on:click={handlePrint}>Kertas A4</button>
+                <button class="button primary" on:click={handlePrint}><Icon name="printer" />Kertas A4</button>
                 <button class="button primary" class:busy={isDownloading} on:click={handleDownload} disabled={isDownloading}>
-                    {isDownloading ? 'Membuat PDF...' : 'Label 76 mm'}
+                    {#if isDownloading}
+                        <span class="spinner"></span>Membuat PDF...
+                    {:else}
+                        <Icon name="label-printer" />Label 76 mm
+                    {/if}
                 </button>
             </div>
         </div>

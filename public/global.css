@@ -188,8 +188,26 @@ label {
     font-size: 0.875rem;
 }
 
+/* Goes inside a busy button. */
+.spinner {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex: none;
+    border: 2.5px solid;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(1turn);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     * {
+        animation: none !important;
         transition: none !important;
     }
 }

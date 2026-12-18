@@ -1,5 +1,6 @@
 <script>
     import {logOut} from '../database/session'
+    import Icon from './Icon.svelte'
 
     let failed = false
 
@@ -20,7 +21,7 @@
         {#if failed}
             <p role="alert">Gagal keluar. Coba lagi.</p>
         {/if}
-        <button class="button plain" on:click={handleLogout}>Keluar</button>
+        <button class="button plain" on:click={handleLogout}><Icon name="log-out" />Keluar</button>
     </nav>
 </div>
 

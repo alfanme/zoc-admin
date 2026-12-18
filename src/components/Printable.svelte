@@ -4,6 +4,7 @@
     import Loading from './Loading.svelte'
     import Offline from './Offline.svelte'
     import {printSelection, toLabels} from '../database/printSelection'
+    import Icon from './Icon.svelte'
 
     let tintColor = '#000'
 
@@ -31,8 +32,8 @@
     {/if}
 </div>
 <div class='control'>
-    <button on:click={handlePrint} disabled={!$printSelection.items.length} class="button primary">Print sekarang</button>
-    <button on:click={handleMainMenu} class="button">Kembali</button>
+    <button on:click={handlePrint} disabled={!$printSelection.items.length} class="button primary"><Icon name="printer" />Print sekarang</button>
+    <button on:click={handleMainMenu} class="button"><Icon name="arrow-left" />Kembali</button>
     <div class="color-picker">
         <label for="color">Warna tinta</label>
         <input id="color" type="color" bind:value={tintColor} class="picker">
