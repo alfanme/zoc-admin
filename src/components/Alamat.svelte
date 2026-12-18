@@ -1,7 +1,7 @@
 <script>
     import {onMount, onDestroy} from 'svelte'
     import {push} from 'svelte-spa-router'
-    import {db} from '../database/firebase'
+    import {auth, db} from '../database/firebase'
     import Navbar from './Navbar.svelte'
     import CardAlamat from './CardAlamat.svelte'
     import AddAlamatForm from './AddAlamatForm.svelte'
@@ -60,10 +60,12 @@
     const handleDownload = async () => {
         isDownloading = true
 
-        await fetch(`${import.meta.env.VITE_FIREBASE_FUNCTIONS_BASE_URL}/generatePdf`, {
+        await auth.currentUser.getIdToken()
+        .then(token => fetch(`${import.meta.env.VITE_FIREBASE_FUNCTIONS_BASE_URL}/generatePdf`, {
             method: 'GET',
-        })
-        .then(response => {
+            headers: { Authorization: `Bearer ${token}` },
+        }))
+        .then(async response => {
             if (!response.ok) {
                 throw new Error('Network response was not OK');
             }
@@ -75,10 +77,12 @@
                 .find(part => part.startsWith('filename='))
                 .split('=')[1];
             
+            const url = URL.createObjectURL(await response.blob());
             const link = document.createElement('a');
-            link.href = response.url;
+            link.href = url;
             link.download = filename;
             link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
         })
         .catch(error => {
             console.error('Error:', error);
