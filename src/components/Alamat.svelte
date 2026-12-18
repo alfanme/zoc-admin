@@ -9,6 +9,7 @@
     import SenderForm from './SenderForm.svelte'
     import SelectedAlamat from './SelectedAlamat.svelte'
     import Loading from './Loading.svelte'
+    import Offline from './Offline.svelte'
 
     let search = ''
 
@@ -68,6 +69,8 @@
             <div class='loading-container'>
                 <Loading />
             </div>
+        {:else if $addressBook.offline}
+            <Offline />
         {:else if $addressBook.failed}
             <p class='no-data' role='alert'>Gagal memuat alamat. Muat ulang halaman ini.</p>
         {:else}

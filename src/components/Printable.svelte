@@ -2,6 +2,7 @@
     import {pop} from 'svelte-spa-router'
     import CardPrintable from './CardPrintable.svelte'
     import Loading from './Loading.svelte'
+    import Offline from './Offline.svelte'
     import {printSelection, toLabels} from '../database/printSelection'
 
     let tintColor = '#000'
@@ -19,6 +20,8 @@
 <div class="kertas">
     {#if $printSelection.loading}
         <Loading />
+    {:else if $printSelection.offline}
+        <Offline />
     {:else if $printSelection.failed}
         <p>Gagal memuat alamat terpilih. Muat ulang halaman ini.</p>
     {:else}
@@ -28,7 +31,7 @@
     {/if}
 </div>
 <div class='control'>
-    <button on:click={handlePrint} disabled={$printSelection.loading || $printSelection.failed} class="print">PRINT SEKARANG</button>
+    <button on:click={handlePrint} disabled={!$printSelection.items.length} class="print">PRINT SEKARANG</button>
     <button on:click={handleMainMenu} class="home">MENU UTAMA</button>
     <div class="color-picker">
         <label for="color">Pilih warna: </label>
