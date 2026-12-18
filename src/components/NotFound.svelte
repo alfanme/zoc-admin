@@ -4,8 +4,8 @@
 </script>
 
 <div>
-    <h1>Oops...<br>Page not found!</h1>
-    <a href={$isLogged ? '/alamat' : '/login'} use:link>Click this link to go back</a>
+    <h1>Halaman tidak ditemukan</h1>
+    <a href={$isLogged ? '/alamat' : '/login'} use:link>Kembali</a>
 </div>
 
 <style>

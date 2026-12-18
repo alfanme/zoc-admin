@@ -23,7 +23,7 @@
     {:else if $printSelection.offline}
         <Offline />
     {:else if $printSelection.failed}
-        <p>Gagal memuat alamat terpilih. Muat ulang halaman ini.</p>
+        <p>Gagal memuat daftar print. Muat ulang halaman ini.</p>
     {:else}
         {#each toLabels($printSelection.items) as label}
             <CardPrintable data={label} {tintColor} />
@@ -31,11 +31,11 @@
     {/if}
 </div>
 <div class='control'>
-    <button on:click={handlePrint} disabled={!$printSelection.items.length} class="print">PRINT SEKARANG</button>
-    <button on:click={handleMainMenu} class="home">MENU UTAMA</button>
+    <button on:click={handlePrint} disabled={!$printSelection.items.length} class="print">Print sekarang</button>
+    <button on:click={handleMainMenu} class="home">Kembali</button>
     <div class="color-picker">
-        <label for="color">Pilih warna: </label>
-        <input type="color" bind:value={tintColor} class="picker">
+        <label for="color">Warna tinta</label>
+        <input id="color" type="color" bind:value={tintColor} class="picker">
     </div>
 </div>
 
