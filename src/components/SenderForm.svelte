@@ -13,18 +13,20 @@
         keterangan: 'IG: @pempekzaskia'
     }
 
-    const options = [
-        'Pempek Zaskia',
-        'Pengirim lain'
-    ]
-    let selected = 'Pempek Zaskia'
-
+    let isCustom = false
     let nama = '', hp = '', keterangan = ''
     let jumlah = 1
+    let field
+
+    // Counts as typing, so the form does not close by accident afterwards.
+    const step = (change) => {
+        change()
+        field.dispatchEvent(new Event('input', {bubbles: true}))
+    }
 
     const handleSave = () => addToPrintSelection({
         penerima: address,
-        pengirim: selected === 'Pengirim lain'
+        pengirim: isCustom
             ? {nama, hp: hp ? `HP. ${hp}` : '', keterangan}
             : PEMPEK_ZASKIA,
         jumlah
@@ -35,41 +37,47 @@
     <h2>Tambah ke daftar print</h2>
     <Customer nama={address.nama} hp={address.hp} alamat={address.alamat} boxed />
 
-    <h2>Pengirim</h2>
-    <div class="radio-wrapper">
-        {#each options as value}
-            <label>
-                <input class='radio' type="radio" {value} bind:group={selected}>
-                {value}
+    <fieldset>
+        <legend>Pengirim</legend>
+        {#each [PEMPEK_ZASKIA.nama, 'Pengirim lain'] as label, i}
+            <label class="option">
+                <input type="radio" value={i === 1} bind:group={isCustom}>
+                {label}
             </label>
         {/each}
-    </div>
+    </fieldset>
 
-    {#if selected === 'Pengirim lain'}
-    <input class='field' bind:value={nama} type="text" placeholder="Nama pengirim" required>
-    <input class='field' bind:value={hp} type="text" placeholder="No. HP pengirim (boleh kosong)">
-    <input class='field' bind:value={keterangan} type="text" placeholder="Keterangan (boleh kosong)">
+    {#if isCustom}
+        <label>Nama pengirim<input class="field" bind:value={nama} type="text" placeholder="Contoh: Toko Melati" required></label>
+        <label>No. HP pengirim (boleh kosong)<input class="field" bind:value={hp} type="text" inputmode="tel" placeholder="Contoh: 0812-3456-7890"></label>
+        <label>Keterangan (boleh kosong)<input class="field" bind:value={keterangan} type="text" placeholder="Contoh: IG: @tokomelati"></label>
     {/if}
 
-    <h2>Jumlah label</h2>
+    <label for="jumlah">Jumlah label</label>
     <div class="amount-wrapper">
-        <button type="button" on:click={() => jumlah = Math.max(1, jumlah - 1)} class="button" aria-label="Kurangi">
+        <button type="button" on:click={() => step(() => field.stepDown())} class="button" aria-label="Kurangi" aria-disabled={!(jumlah > 1)}>
             <Icon name="minus" />
         </button>
-        <input class="field" aria-label="Jumlah label" type="number" min="1" step="1" required bind:value={jumlah}>
-        <button type="button" on:click={() => jumlah++} class="button" aria-label="Tambah jumlah">
+        <input class="field" id="jumlah" type="number" min="1" step="1" required bind:value={jumlah} bind:this={field}>
+        <button type="button" on:click={() => step(() => field.stepUp())} class="button" aria-label="Tambah jumlah">
             <Icon name="plus" />
         </button>
     </div>
 </FormDialog>
 
 <style>
-    .radio-wrapper {
+    fieldset {
+        border: none;
         display: grid;
         gap: 8px;
     }
 
-    label {
+    legend {
+        padding-bottom: 6px;
+        font-size: 0.875rem;
+    }
+
+    .option {
         min-height: 48px;
         padding: 0 14px;
         border: 2px solid var(--border);
@@ -81,25 +89,29 @@
         cursor: pointer;
     }
 
-    label:hover {
+    .option:hover {
         background: var(--background);
     }
 
-    label:has(:checked) {
+    .option:has(:checked) {
         border-color: var(--blue);
         font-weight: 600;
     }
 
-    label:has(:focus-visible) {
+    .option:has(:focus-visible) {
         background: var(--tint);
     }
 
-    .radio {
+    .option input {
         width: 1.375rem;
         height: 1.375rem;
         flex: none;
         outline: none;
         accent-color: var(--blue);
+    }
+
+    label[for] {
+        margin-bottom: -10px;
     }
 
     .amount-wrapper {

@@ -26,9 +26,9 @@
     <form on:submit|preventDefault={handleLogin}>
         <h1>ZOC Admin</h1>
         <label for="email">Email</label>
-        <input class="field" id="email" bind:value={email} type="email" autocomplete="username" required>
+        <input class="field" id="email" bind:value={email} type="email" placeholder="Masukkan email" autocomplete="username" required>
         <label for="password">Kata sandi</label>
-        <input class="field" id="password" bind:value={password} type="password" autocomplete="current-password" required>
+        <input class="field" id="password" bind:value={password} type="password" placeholder="Masukkan kata sandi" autocomplete="current-password" required>
         <button class="button primary" class:busy={isLoggingIn} disabled={isLoggingIn}>
             {#if isLoggingIn}
                 <span class="spinner"></span>Masuk...
