@@ -1,4 +1,4 @@
-import { addDoc, collection, deleteDoc, doc, increment, orderBy, query, updateDoc } from 'firebase/firestore';
+import { addDoc, collection, deleteDoc, doc, increment, orderBy, query, updateDoc, writeBatch } from 'firebase/firestore';
 import { db } from './firebase';
 import { liveList } from './liveList';
 import { getToken } from './session';
@@ -42,6 +42,17 @@ export const updatePrintItem = async (id, { pengirim, jumlah }) => {
 export const changeAmount = (id, by) => updateDoc(doc(db, 'terpilih', id), { jumlah: increment(by) });
 
 export const removeFromPrintSelection = (id) => deleteDoc(doc(db, 'terpilih', id));
+
+// Removes only the given items, so one that another admin adds meanwhile stays.
+export const clearPrintSelection = (items) => {
+    const batch = writeBatch(db);
+    items.forEach(({ id }) => batch.delete(doc(db, 'terpilih', id)));
+    return batch.commit();
+};
+
+// A customer with several senders has several items, but counts once.
+export const countCustomers = (items) =>
+    new Set(items.map(({ penerima: { nama, hp, alamat } }) => `${nama}\n${hp}\n${alamat}`)).size;
 
 // One entry per label to print. Rows saved before amounts were checked can hold
 // a blank, negative or fractional amount; Array.from accepts those without throwing.

@@ -1,7 +1,7 @@
-import { addDoc, onSnapshot, updateDoc } from 'firebase/firestore';
+import { addDoc, doc, onSnapshot, updateDoc, writeBatch } from 'firebase/firestore';
 import { get } from 'svelte/store';
 import { beforeEach, expect, test, vi } from 'vitest';
-import { addToPrintSelection, downloadPdf, printSelection, toLabels, updatePrintItem } from './printSelection';
+import { addToPrintSelection, clearPrintSelection, countCustomers, downloadPdf, printSelection, toLabels, updatePrintItem } from './printSelection';
 
 vi.mock('./firebase', () => ({ db: {} }));
 vi.mock('./session', () => ({ getToken: async () => 'token' }));
@@ -15,6 +15,7 @@ vi.mock('firebase/firestore', () => ({
     orderBy: vi.fn(),
     query: vi.fn(),
     updateDoc: vi.fn(),
+    writeBatch: vi.fn(),
 }));
 
 beforeEach(() => vi.resetAllMocks());
@@ -43,6 +44,20 @@ test('a valid choice is saved with only the recipient details', async () => {
 test('a failed save reaches the caller', async () => {
     addDoc.mockRejectedValue(new Error('permission-denied'));
     await expect(addToPrintSelection({ penerima, pengirim, jumlah: 1 })).rejects.toThrow('permission-denied');
+});
+
+test('clearing removes exactly the items that were shown, all at once', async () => {
+    const batch = { delete: vi.fn(), commit: vi.fn() };
+    writeBatch.mockReturnValue(batch);
+    doc.mockImplementation((db, collection, id) => id);
+    await clearPrintSelection([{ id: 'p1' }, { id: 'p2' }]);
+    expect(batch.delete.mock.calls).toEqual([['p1'], ['p2']]);
+    expect(batch.commit).toHaveBeenCalledOnce();
+});
+
+test('a customer with two senders counts as one customer', () => {
+    const siti = { ...penerima, nama: 'Siti' };
+    expect(countCustomers([{ penerima }, { penerima: { ...penerima } }, { penerima: siti }])).toBe(2);
 });
 
 test('each address is repeated by its amount, and old bad rows do not break printing', () => {

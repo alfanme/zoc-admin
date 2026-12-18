@@ -31,6 +31,8 @@ vi.mock('../database/printSelection', () => ({
     toLabels: (items) => items.flatMap(item => Array(item.jumlah).fill(item)),
     addToPrintSelection: vi.fn(),
     removeFromPrintSelection: vi.fn(),
+    clearPrintSelection: vi.fn(),
+    countCustomers: vi.fn(),
     downloadPdf: vi.fn(),
 }));
 
