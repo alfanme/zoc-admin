@@ -1,6 +1,6 @@
 import type {Request} from "firebase-functions/v2/https";
 import * as logger from "firebase-functions/logger";
-import {admin} from "./firebase";
+import {auth} from "./firebase";
 
 /**
  * Checks that a request carries a valid Firebase login, sent as
@@ -14,7 +14,7 @@ export async function isLoggedIn(request: Request): Promise<boolean> {
   if (!match) return false;
 
   try {
-    await admin.auth().verifyIdToken(match[1]);
+    await auth.verifyIdToken(match[1]);
     return true;
   } catch (error) {
     logger.warn("Rejected an invalid login token", error);

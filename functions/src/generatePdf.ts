@@ -1,7 +1,7 @@
 import {onRequest} from "firebase-functions/v2/https";
 import * as logger from "firebase-functions/logger";
-import * as PDFDocument from "pdfkit";
-import {admin} from "./firebase";
+import PDFDocument from "pdfkit";
+import {firestore} from "./firebase";
 import {isLoggedIn} from "./requireLogin";
 
 interface Content {
@@ -47,7 +47,6 @@ export const generatePdf = onRequest({
   }
 
   try {
-    const firestore = admin.firestore();
     const querySnapshots = await firestore.collection("terpilih").get();
 
     const contents: Content[] = [];
