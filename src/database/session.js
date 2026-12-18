@@ -8,6 +8,18 @@ export const isLogged = readable(undefined, set =>
 
 export const logIn = (email, password) => signInWithEmailAndPassword(auth, email, password);
 
+const LOGIN_ERRORS = {
+    'auth/network-request-failed': 'Tidak ada koneksi. Coba lagi.',
+    'auth/too-many-requests': 'Terlalu banyak percobaan. Coba lagi nanti.',
+    'auth/user-disabled': 'Akun ini tidak aktif.',
+    'auth/invalid-credential': 'Email atau kata sandi salah',
+    'auth/invalid-email': 'Email atau kata sandi salah',
+    'auth/user-not-found': 'Email atau kata sandi salah',
+    'auth/wrong-password': 'Email atau kata sandi salah',
+};
+
+export const loginErrorMessage = ({ code }) => LOGIN_ERRORS[code] ?? 'Gagal masuk. Coba lagi.';
+
 export const logOut = () => signOut(auth);
 
 export const getToken = () => auth.currentUser.getIdToken();

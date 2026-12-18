@@ -1,27 +1,36 @@
 <script>
-    import {logIn} from '../database/session'
+    import {logIn, loginErrorMessage} from '../database/session'
 
     let email
     let password
 
-    let loginFailedMessage=''
+    let loginFailedMessage = ''
+    let isLoggingIn = false
 
     const handleLogin = async () => {
+        isLoggingIn = true
+        loginFailedMessage = ''
         try {
             await logIn(email, password)
         } catch (error) {
-            loginFailedMessage = error.message;
+            console.error(error)
+            loginFailedMessage = loginErrorMessage(error)
         }
+        isLoggingIn = false
     }
 </script>
 
 <div>
     <form on:submit|preventDefault={handleLogin}>
         <h1>ZOC [Admin App]</h1>
-        <input bind:value={email} type="email" placeholder="Email anda">
-        <input bind:value={password} type="password" placeholder="Kata sandi">
-        <button>LOGIN</button>
-        <p class='failed'>{loginFailedMessage}</p>
+        <label for="email">Email</label>
+        <input id="email" bind:value={email} type="email" autocomplete="username" required>
+        <label for="password">Kata sandi</label>
+        <input id="password" bind:value={password} type="password" autocomplete="current-password" required>
+        <button disabled={isLoggingIn}>{isLoggingIn ? 'Masuk...' : 'Masuk'}</button>
+        {#if loginFailedMessage}
+            <p role="alert">{loginFailedMessage}</p>
+        {/if}
     </form>
 </div>
 
@@ -55,6 +64,10 @@
         form {
             width: calc(100% - 100px);
         }
+    }
+
+    label {
+        margin-bottom: 5px;
     }
 
     input {

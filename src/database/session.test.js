@@ -1,6 +1,6 @@
 import { onAuthStateChanged } from 'firebase/auth';
 import { expect, test, vi } from 'vitest';
-import { isLogged, redirectFor } from './session';
+import { isLogged, loginErrorMessage, redirectFor } from './session';
 
 vi.mock('./firebase', () => ({ auth: {} }));
 vi.mock('firebase/auth', () => ({
@@ -29,4 +29,12 @@ test.each([
     [true, '/print', undefined],
 ])('logged in: %s, on %s, goes to %s', (logged, location, target) => {
     expect(redirectFor(logged, location)).toBe(target);
+});
+
+test.each([
+    ['auth/wrong-password', 'Email atau kata sandi salah'],
+    ['auth/network-request-failed', 'Tidak ada koneksi. Coba lagi.'],
+    ['auth/something-new', 'Gagal masuk. Coba lagi.'],
+])('the login error %s is explained as "%s"', (code, message) => {
+    expect(loginErrorMessage({ code })).toBe(message);
 });
