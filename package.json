@@ -4,13 +4,16 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
-        "preview": "vite preview"
+        "preview": "vite preview",
+        "test": "vitest run"
     },
     "devDependencies": {
         "@sveltejs/vite-plugin-svelte": "^7.3.3",
+        "jsdom": "^31.3.0",
         "svelte": "^5.61.1",
         "svelte-loading-spinners": "^0.3.6",
-        "vite": "^8.4.4"
+        "vite": "^8.4.4",
+        "vitest": "^5.1.2"
     },
     "dependencies": {
         "firebase": "13.5.1",
