@@ -89,6 +89,7 @@
                 <button disabled={isSaving} class="button save" class:primary={!danger} class:danger>{isSaving ? busyLabel : submitLabel}</button>
             {/if}
         </div>
+        <slot name="footer" />
     </form>
 </dialog>
 

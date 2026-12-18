@@ -1,11 +1,13 @@
 <script>
     import {saveAddress} from '../database/addressBook'
     import FormDialog from './FormDialog.svelte'
+    import Icon from './Icon.svelte'
     import Notice from './Notice.svelte'
 
     // The address to edit. Leave it out to add a new one.
     export let address = undefined
     export let isInPrintList = false
+    export let onDelete = undefined
     export let onClose
 
     const draft = {nama: '', hp: '', alamat: '', ...address}
@@ -24,4 +26,11 @@
     {#if isInPrintList}
         <Notice kind="calm" title="Ada di daftar print.">Alamat di sana ikut diperbarui.</Notice>
     {/if}
+    <svelte:fragment slot="footer">
+        {#if address}
+            <button type="button" class="button plain soft-danger" on:click={onDelete}>
+                <Icon name="trash-2" />Hapus pelanggan ini
+            </button>
+        {/if}
+    </svelte:fragment>
 </FormDialog>
