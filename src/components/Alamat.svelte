@@ -4,12 +4,10 @@
     import {downloadPdf} from '../database/printSelection'
     import Navbar from './Navbar.svelte'
     import CardAlamat from './CardAlamat.svelte'
-    import AddAlamatForm from './AddAlamatForm.svelte'
-    import EditAlamatForm from './EditAlamatForm.svelte'
+    import AlamatForm from './AlamatForm.svelte'
     import SenderForm from './SenderForm.svelte'
     import SelectedAlamat from './SelectedAlamat.svelte'
     import Loading from './Loading.svelte'
-    import {showAddModal, showEditModal, showSenderModal} from '../store'
 
     let search = ''
 
@@ -31,16 +29,11 @@
         search = ''
     }
 
-    const handleAddModal = () => {
-        $showAddModal = !$showAddModal;
-    }
+    // The open dialog: 'add', 'edit' or 'select', with the address it is about.
+    let dialog = null
 
-    const handleEditModal = () => {
-        $showEditModal = !$showEditModal
-    }
-
-    const handleSenderModal = () => {
-        $showSenderModal = !$showSenderModal
+    const closeDialog = () => {
+        dialog = null
     }
 
     const handlePrint = () => {
@@ -70,7 +63,7 @@
     <main>
         <div class='alamat-header'>
             <h1>Temukan Alamat</h1>
-            <button on:click={handleAddModal}>TAMBAH DATA</button>
+            <button on:click={() => dialog = {type: 'add'}}>TAMBAH DATA</button>
         </div>
         <div class='search-container'>
             <input bind:value={search} type="text" placeholder='Cari nama pelanggan'>
@@ -92,7 +85,12 @@
             <div class='alamat-wrapper'>
                 {#if filtered.length}
                     {#each filtered as address (address.id)}
-                        <CardAlamat penerima={address} handleDelete={() => handleDelete(address.id)} {handleEditModal} {handleSenderModal} />
+                        <CardAlamat
+                            penerima={address}
+                            handleDelete={() => handleDelete(address.id)}
+                            handleEdit={() => dialog = {type: 'edit', address}}
+                            handleSelect={() => dialog = {type: 'select', address}}
+                        />
                     {/each}
                 {:else}
                     <p class='no-data'>Data tidak ditemukan...</p>
@@ -121,16 +119,10 @@
     </aside>
 </section>
 
-{#if $showAddModal}
-    <AddAlamatForm {handleAddModal} />
-{/if}
-
-{#if $showEditModal}
-    <EditAlamatForm {handleEditModal} />
-{/if}
-
-{#if $showSenderModal}
-    <SenderForm {handleSenderModal} />
+{#if dialog?.type === 'select'}
+    <SenderForm address={dialog.address} onClose={closeDialog} />
+{:else if dialog}
+    <AlamatForm address={dialog.address} onClose={closeDialog} />
 {/if}
 
 <style>

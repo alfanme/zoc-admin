@@ -1,8 +1,3 @@
 import { writable } from 'svelte/store';
 
-export const showAddModal = writable(false);
-export const showEditModal = writable(false);
-export const showSenderModal = writable(false);
-export const idToEdit = writable('');
-
 export const isLogged = writable(false);
