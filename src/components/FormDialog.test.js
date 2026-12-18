@@ -74,3 +74,27 @@ test('a save that fails after the dialog was closed shows an error toast', async
     expect(toast.error).toHaveBeenCalledOnce();
     expect(toast.success).not.toHaveBeenCalled();
 });
+
+const ways = [
+    ['clicking outside', dialog => dialog.click()],
+    ['Escape', dialog => dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))],
+    ['the back button', dialog => dialog.dispatchEvent(new Event('cancel', { cancelable: true }))],
+];
+
+test.each(ways)('%s closes an untouched form', (_, leave) => {
+    const onClose = open(vi.fn());
+    leave(document.querySelector('dialog'));
+    expect(onClose).toHaveBeenCalledOnce();
+});
+
+test.each(ways)('%s keeps a form with typed text open and says why', (_, leave) => {
+    const onClose = open(vi.fn());
+    document.querySelector('form').dispatchEvent(new Event('input'));
+    leave(document.querySelector('dialog'));
+    flushSync();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(document.querySelector('[role=alert]').textContent).toContain('belum disimpan');
+
+    document.querySelector('.cancel').click();
+    expect(onClose).toHaveBeenCalledOnce();
+});
