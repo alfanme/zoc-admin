@@ -5,6 +5,7 @@
     import Navbar from './Navbar.svelte'
     import CardAlamat from './CardAlamat.svelte'
     import AlamatForm from './AlamatForm.svelte'
+    import DeleteDialog from './DeleteDialog.svelte'
     import SenderForm from './SenderForm.svelte'
     import SelectedAlamat from './SelectedAlamat.svelte'
     import Loading from './Loading.svelte'
@@ -13,23 +14,11 @@
 
     $: filtered = searchByName($addressBook.items, search)
 
-    let deleteFailed = false
-
-    const handleDelete = async (id) => {
-        deleteFailed = false
-        try {
-            await deleteAddress(id)
-        } catch (error) {
-            console.error(error)
-            deleteFailed = true
-        }
-    }
-
     const handleResetSearch = () => {
         search = ''
     }
 
-    // The open dialog: 'add', 'edit' or 'select', with the address it is about.
+    // The open dialog: 'add', 'edit', 'select' or 'delete', with the address it is about.
     let dialog = null
 
     const closeDialog = () => {
@@ -79,15 +68,12 @@
             <p class='no-data' role='alert'>Gagal memuat alamat. Muat ulang halaman ini.</p>
         {:else}
             <p class='found'>Ditemukan {filtered.length} dari {$addressBook.items.length} alamat</p>
-            {#if deleteFailed}
-                <p role="alert">Gagal menghapus alamat. Coba lagi.</p>
-            {/if}
             <div class='alamat-wrapper'>
                 {#if filtered.length}
                     {#each filtered as address (address.id)}
                         <CardAlamat
                             penerima={address}
-                            handleDelete={() => handleDelete(address.id)}
+                            handleDelete={() => dialog = {type: 'delete', address}}
                             handleEdit={() => dialog = {type: 'edit', address}}
                             handleSelect={() => dialog = {type: 'select', address}}
                         />
@@ -121,6 +107,13 @@
 
 {#if dialog?.type === 'select'}
     <SenderForm address={dialog.address} onClose={closeDialog} />
+{:else if dialog?.type === 'delete'}
+    <DeleteDialog title="Hapus alamat ini?" onDelete={() => deleteAddress(dialog.address.id)} onClose={closeDialog}>
+        <p><b>{dialog.address.nama}</b></p>
+        <p>Hp. {dialog.address.hp}</p>
+        <p>{dialog.address.alamat}</p>
+        <p class="note">Data yang dihapus tidak bisa dikembalikan.</p>
+    </DeleteDialog>
 {:else if dialog}
     <AlamatForm address={dialog.address} onClose={closeDialog} />
 {/if}

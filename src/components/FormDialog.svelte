@@ -2,6 +2,8 @@
     import {onDestroy} from 'svelte'
 
     export let submitLabel
+    export let busyLabel = 'Menyimpan...'
+    export let errorMessage = 'Gagal menyimpan. Pastikan semua kolom terisi, lalu coba lagi.'
     export let accent = '#4088FF'
     // Runs on submit. The dialog closes when it resolves and shows an error when it rejects.
     export let onSave
@@ -27,27 +29,40 @@
         }
         isSaving = false
     }
+
+    const modal = (node) => {
+        // Removing an open dialog does not give focus back to the button that opened it.
+        const opener = document.activeElement
+        node.showModal()
+        return {destroy: () => opener.focus()}
+    }
 </script>
 
-<section on:click|self={onClose} style="--accent: {accent}">
+<!-- Escape fires "cancel", so clicking outside already has a keyboard equivalent. -->
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+<dialog use:modal on:cancel|preventDefault={onClose} on:click|self={onClose} style="--accent: {accent}">
     <form class="card" on:submit|preventDefault={handleSubmit}>
         <div class="input-wrapper">
             <slot />
             {#if failed}
-                <p role="alert">Gagal menyimpan. Pastikan semua kolom terisi, lalu coba lagi.</p>
+                <p role="alert">{errorMessage}</p>
             {/if}
         </div>
         <div class="button-wrapper">
             <button type="button" on:click={onClose} class="cancel">{isSaving ? 'Tutup' : 'Batalkan'}</button>
-            <button disabled={isSaving} class="save">{isSaving ? 'Menyimpan...' : submitLabel}</button>
+            <button disabled={isSaving} class="save">{isSaving ? busyLabel : submitLabel}</button>
         </div>
     </form>
-</section>
+</dialog>
 
 <style>
-    section {
+    dialog {
         width: 100%;
         height: 100%;
+        max-width: none;
+        max-height: none;
+        border: none;
+        color: inherit;
         position: fixed;
         top: 0;
         left: 0;
@@ -115,6 +130,10 @@
 
     .button-wrapper button:hover, .button-wrapper button:active {
         color: #fff;
+    }
+
+    .button-wrapper button:focus-visible {
+        box-shadow: inset 0 0 0 3px #333;
     }
 
     .button-wrapper .cancel {
