@@ -38,3 +38,46 @@ jobs:
           firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_ZOC_ADMIN }}'
           channelId: live
           projectId: zoc-admin
+
+  deploy_backend:
+    name: Deploy functions and Firestore rules
+    needs: build_and_deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # One backend deploy at a time; never interrupt one that has started.
+    concurrency:
+      group: deploy-backend
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write # lets the job sign in to Google Cloud without a stored key
+    steps:
+      # Always take the newest master, so a run that had to wait can't put back older code.
+      - name: Checkout master
+        uses: actions/checkout@v7
+        with:
+          ref: master
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: functions/.nvmrc
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+
+      - name: Install function dependencies
+        run: npm ci
+        working-directory: functions
+
+      - name: Sign in to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: zoc-admin
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: github-backend-deploy@zoc-admin.iam.gserviceaccount.com
+
+      # Unchanged functions and rules are skipped by the Firebase CLI itself.
+      # Don't add --force: it also deletes live functions that are missing from the source.
+      - name: Deploy functions and Firestore rules
+        run: npx -y firebase-tools@16 deploy --only functions,firestore:rules --project zoc-admin --non-interactive
