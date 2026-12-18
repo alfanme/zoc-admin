@@ -76,7 +76,6 @@
                         <CardAlamat
                             penerima={address}
                             jumlah={countLabels(address)}
-                            handleDelete={() => dialog = {type: 'delete', address}}
                             handleEdit={() => dialog = {type: 'edit', address}}
                             handleSelect={() => dialog = {type: countLabels(address) ? 'senders' : 'select', address}}
                         />
@@ -128,6 +127,7 @@
     <AlamatForm
         address={dialog.address}
         isInPrintList={dialog.address && countLabels(dialog.address) > 0}
+        onDelete={() => dialog = {type: 'delete', address: dialog.address}}
         onClose={closeDialog}
     />
 {/if}

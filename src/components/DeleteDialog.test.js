@@ -49,7 +49,11 @@ afterEach(() => unmount(page));
 
 // The delete button on the second card of each list.
 const lists = [
-    ['address', () => document.querySelectorAll('main .delete')[1], deleteAddress, 'a2'],
+    ['address', () => {
+        document.querySelectorAll('main .edit')[1].click();
+        flushSync();
+        return document.querySelector('dialog .soft-danger');
+    }, deleteAddress, 'a2'],
     ['print selection', () => document.querySelectorAll('aside .card .soft-danger')[1], removeFromPrintSelection, 'p2'],
 ];
 

@@ -5,7 +5,6 @@
     export let penerima
     // The number of labels of this customer in the print list.
     export let jumlah
-    export let handleDelete
     export let handleEdit
     export let handleSelect
 </script>
@@ -14,12 +13,8 @@
     <Customer nama={penerima.nama} hp={penerima.hp} alamat={penerima.alamat} short />
 
     <div class='buttons-wrapper'>
-        <button on:click={handleDelete} class='button soft-danger delete' aria-label='Hapus {penerima.nama}'>
-            <Icon name="trash-2" />
-        </button>
         <button on:click={handleEdit} class='button edit' aria-label='Ubah {penerima.nama}'>
-            <Icon name="square-pen" />
-            <span>Ubah</span>
+            <Icon name="square-pen" />Ubah
         </button>
         {#if jumlah}
             <button on:click={handleSelect} class='button tinted print' aria-label='{penerima.nama}, di daftar print, {jumlah} label, lihat'>
@@ -48,7 +43,7 @@
     .buttons-wrapper {
         margin-top: auto;
         display: grid;
-        grid-template-columns: 46px 1fr 1.6fr;
+        grid-template-columns: 1fr 1fr;
         gap: 8px;
     }
 
