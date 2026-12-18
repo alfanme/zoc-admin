@@ -3,10 +3,8 @@ import { get } from 'svelte/store';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { addToPrintSelection, downloadPdf, printSelection, toLabels } from './printSelection';
 
-vi.mock('./firebase', () => ({
-    auth: { currentUser: { getIdToken: async () => 'token' } },
-    db: {},
-}));
+vi.mock('./firebase', () => ({ db: {} }));
+vi.mock('./session', () => ({ getToken: async () => 'token' }));
 vi.mock('firebase/firestore', () => ({
     addDoc: vi.fn(),
     collection: vi.fn(),

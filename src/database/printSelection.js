@@ -1,6 +1,7 @@
 import { addDoc, collection, deleteDoc, doc, orderBy, query } from 'firebase/firestore';
-import { auth, db } from './firebase';
+import { db } from './firebase';
 import { liveList } from './liveList';
+import { getToken } from './session';
 
 // The addresses chosen for printing, in the order they were chosen.
 export const printSelection = liveList(query(collection(db, 'terpilih'), orderBy('key')));
@@ -27,7 +28,7 @@ export const toLabels = (items) =>
     items.flatMap(item => Array.from({ length: item.jumlah ?? 1 }, () => item));
 
 export const downloadPdf = async () => {
-    const token = await auth.currentUser.getIdToken();
+    const token = await getToken();
     const response = await fetch(`${import.meta.env.VITE_FIREBASE_FUNCTIONS_BASE_URL}/generatePdf`, {
         headers: { Authorization: `Bearer ${token}` },
     });
