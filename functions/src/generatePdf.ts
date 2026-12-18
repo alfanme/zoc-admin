@@ -1,7 +1,6 @@
 import {onRequest} from "firebase-functions/v2/https";
 import * as logger from "firebase-functions/logger";
 import * as PDFDocument from "pdfkit";
-import * as fs from "fs";
 import {admin} from "./firebase";
 
 interface Content {
@@ -28,6 +27,13 @@ function mmToPoints(mm: number): number {
 export const generatePdf = onRequest({
   maxInstances: 1,
 }, async (request, response) => {
+  response.setHeader("Access-Control-Allow-Origin", "*");
+  response.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
+  response.setHeader(
+    "Access-Control-Allow-Headers",
+    "Origin, X-Requested-With, Content-Type, Accept, Authorization"
+  );
+
   try {
     const firestore = admin.firestore();
     const querySnapshots = await firestore.collection("terpilih").get();
@@ -61,11 +67,14 @@ export const generatePdf = onRequest({
     const regularFont = "Helvetica";
 
     const fileName = `${new Date().getTime()}-zoc-admin.pdf`;
-    const filePath = `/tmp/${fileName}`;
 
-    const writeStream = fs.createWriteStream(filePath);
     const doc = new PDFDocument({autoFirstPage: false});
-    doc.pipe(writeStream);
+    const chunks: Buffer[] = [];
+    const finished = new Promise<void>((resolve, reject) => {
+      doc.on("data", (chunk: Buffer) => chunks.push(chunk));
+      doc.on("end", resolve);
+      doc.on("error", reject);
+    });
     doc.lineGap(lineGap);
 
     contents.forEach((content) => {
@@ -128,29 +137,18 @@ export const generatePdf = onRequest({
     });
 
     doc.end();
+    await finished;
 
-    writeStream.on("finish", () => {
-      response.setHeader("Content-Type", "application/pdf");
-      response.setHeader(
-        "Content-Disposition",
-        `attachment; filename=${fileName}`
-      );
-      response.setHeader(
-        "Access-Control-Expose-Headers",
-        "Content-Disposition"
-      );
-
-      response.setHeader("Access-Control-Allow-Origin", "*");
-      response.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
-      response.setHeader(
-        "Access-Control-Allow-Headers",
-        "Origin, X-Requested-With, Content-Type, Accept, Authorization"
-      );
-
-      response.sendFile(filePath);
-      logger.info(`Successfully generating PDF - ${fileName}`);
-    });
+    response.setHeader("Content-Type", "application/pdf");
+    response.setHeader(
+      "Content-Disposition",
+      `attachment; filename=${fileName}`
+    );
+    response.setHeader("Access-Control-Expose-Headers", "Content-Disposition");
+    response.send(Buffer.concat(chunks));
+    logger.info(`Successfully generating PDF - ${fileName}`);
   } catch (error) {
     logger.error("Error generating PDF", error);
+    response.status(500).send("Could not generate the PDF");
   }
 });
