@@ -18,7 +18,7 @@ vi.mock('../database/addressBook', () => ({
         { id: 'a1', nama: 'Budi', hp: '0812', alamat: 'Jl. Mawar 1' },
         { id: 'a2', nama: 'Siti', hp: '0813', alamat: 'Jl. Melati 2' },
     ]),
-    searchByName: (items) => items,
+    searchAddresses: (items) => items,
     saveAddress: vi.fn(),
     deleteAddress: vi.fn(),
 }));

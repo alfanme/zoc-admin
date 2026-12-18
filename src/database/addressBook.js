@@ -6,8 +6,16 @@ import { isFor } from './printSelection';
 // Every customer address, newest first.
 export const addressBook = liveList(query(collection(db, 'alamat'), orderBy('key', 'desc')));
 
-export const searchByName = (addresses, name) =>
-    addresses.filter(address => address.nama.toLowerCase().includes(name.toLowerCase()));
+// Finds text in the name, phone number or address. Phone numbers are stored the way they
+// were typed, so a number is compared by its digits only.
+export const searchAddresses = (addresses, text) => {
+    const wanted = text.trim().toLowerCase();
+    const digits = /^[\d\s+().-]+$/.test(wanted) && wanted.replace(/\D/g, '');
+
+    return addresses.filter(({ nama, hp, alamat }) =>
+        `${nama}\n${hp}\n${alamat}`.toLowerCase().includes(wanted)
+        || (digits && `${hp}`.replace(/\D/g, '').includes(digits)));
+};
 
 // Print list items hold a copy of the customer's details, so both change together.
 const updateAddress = async (id, details) => {
