@@ -1,7 +1,7 @@
-import { addDoc, onSnapshot } from 'firebase/firestore';
+import { addDoc, onSnapshot, updateDoc } from 'firebase/firestore';
 import { get } from 'svelte/store';
 import { beforeEach, expect, test, vi } from 'vitest';
-import { addToPrintSelection, downloadPdf, printSelection, toLabels } from './printSelection';
+import { addToPrintSelection, downloadPdf, printSelection, toLabels, updatePrintItem } from './printSelection';
 
 vi.mock('./firebase', () => ({ db: {} }));
 vi.mock('./session', () => ({ getToken: async () => 'token' }));
@@ -13,6 +13,7 @@ vi.mock('firebase/firestore', () => ({
     onSnapshot: vi.fn(),
     orderBy: vi.fn(),
     query: vi.fn(),
+    updateDoc: vi.fn(),
 }));
 
 beforeEach(() => vi.resetAllMocks());
@@ -23,6 +24,8 @@ const pengirim = { nama: 'Pempek Zaskia', hp: '', keterangan: '' };
 test.each([-1, 0, 1.5, null, '2'])('an amount of %j is rejected and not saved', async (jumlah) => {
     await expect(addToPrintSelection({ penerima, pengirim, jumlah })).rejects.toThrow('Jumlah');
     expect(addDoc).not.toHaveBeenCalled();
+    await expect(updatePrintItem('p1', { pengirim, jumlah })).rejects.toThrow('Jumlah');
+    expect(updateDoc).not.toHaveBeenCalled();
 });
 
 test('a valid choice is saved with only the recipient details', async () => {

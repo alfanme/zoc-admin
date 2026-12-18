@@ -1,4 +1,4 @@
-import { addDoc, collection, deleteDoc, doc, orderBy, query } from 'firebase/firestore';
+import { addDoc, collection, deleteDoc, doc, orderBy, query, updateDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import { liveList } from './liveList';
 import { getToken } from './session';
@@ -12,10 +12,14 @@ export const isFor = (item, customer) => item.alamatId
     ? item.alamatId === customer.id
     : ['nama', 'hp', 'alamat'].every(field => item.penerima[field] === customer[field]);
 
-export const addToPrintSelection = async ({ penerima, pengirim, jumlah }) => {
+const checkAmount = (jumlah) => {
     if (!Number.isInteger(jumlah) || jumlah < 1) {
-        throw new Error('Jumlah alamat harus bilangan bulat, minimal 1.');
+        throw new Error('Jumlah label harus bilangan bulat, minimal 1.');
     }
+};
+
+export const addToPrintSelection = async ({ penerima, pengirim, jumlah }) => {
+    checkAmount(jumlah);
 
     const { id, nama, hp = '', alamat = '' } = penerima;
     await addDoc(collection(db, 'terpilih'), {
@@ -25,6 +29,11 @@ export const addToPrintSelection = async ({ penerima, pengirim, jumlah }) => {
         penerima: { nama, hp, alamat },
         pengirim,
     });
+};
+
+export const updatePrintItem = async (id, { pengirim, jumlah }) => {
+    checkAmount(jumlah);
+    await updateDoc(doc(db, 'terpilih', id), { pengirim, jumlah });
 };
 
 export const removeFromPrintSelection = (id) => deleteDoc(doc(db, 'terpilih', id));

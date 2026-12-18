@@ -48,7 +48,7 @@ afterEach(() => unmount(page));
 // The delete button on the second card of each list.
 const lists = [
     ['address', () => document.querySelectorAll('main .delete')[1], deleteAddress, 'a2'],
-    ['print selection', () => document.querySelectorAll('aside .card > button')[1], removeFromPrintSelection, 'p2'],
+    ['print selection', () => document.querySelectorAll('aside .card .soft-danger')[1], removeFromPrintSelection, 'p2'],
 ];
 
 test.each(lists)('%s: deletes the chosen record only after confirming', async (_, button, remove, id) => {

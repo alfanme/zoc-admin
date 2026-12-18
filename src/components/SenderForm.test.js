@@ -1,9 +1,9 @@
 import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, expect, test, vi } from 'vitest';
-import { addToPrintSelection } from '../database/printSelection';
+import { addToPrintSelection, updatePrintItem } from '../database/printSelection';
 import SenderForm from './SenderForm.svelte';
 
-vi.mock('../database/printSelection', () => ({ addToPrintSelection: vi.fn() }));
+vi.mock('../database/printSelection', () => ({ addToPrintSelection: vi.fn(), updatePrintItem: vi.fn() }));
 
 const address = { id: 'a1', nama: 'Budi', hp: '0812', alamat: 'Jl. Mawar 1' };
 const settle = () => new Promise(resolve => setTimeout(resolve));
@@ -14,8 +14,8 @@ const type = (placeholder, text) => {
 };
 
 let form;
-const open = () => {
-    form = mount(SenderForm, { target: document.body, props: { address, onClose: vi.fn() } });
+const open = (props = { address }) => {
+    form = mount(SenderForm, { target: document.body, props: { ...props, onClose: vi.fn() } });
     flushSync();
 };
 afterEach(() => unmount(form));
@@ -50,4 +50,14 @@ test('another sender is typed in, and its phone number is marked as one', async 
         pengirim: { nama: 'Toko Melati', hp: 'HP. 0813', keterangan: '' },
         jumlah: 2,
     });
+});
+
+test('an item opens as it was saved, and saving it unchanged changes nothing', async () => {
+    const { id, ...penerima } = address;
+    const custom = { pengirim: { nama: 'Toko Melati', hp: 'HP. 0813', keterangan: '' }, jumlah: 3 };
+    open({ item: { id: 'p1', penerima, ...custom } });
+    expect(document.querySelector('[placeholder="Contoh: 0812-3456-7890"]').value).toBe('0813');
+    document.querySelector('.save').click();
+    await settle();
+    expect(updatePrintItem).toHaveBeenLastCalledWith('p1', custom);
 });

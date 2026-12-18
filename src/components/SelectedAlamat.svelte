@@ -6,8 +6,8 @@
     import Offline from './Offline.svelte'
     import PrintItemDialog from './PrintItemDialog.svelte'
 
-    // The item waiting for the user to confirm its removal.
-    let itemToDelete = null
+    // The open dialog: 'edit' or 'delete', with the item it is about.
+    let dialog = null
 </script>
 
 {#if $printSelection.loading}
@@ -20,14 +20,14 @@
     <Notice kind="stop" title="Gagal memuat daftar print" alert>Muat ulang halaman ini.</Notice>
 {:else if $printSelection.items.length}
     {#each $printSelection.items as item (item.id)}
-        <CardSelectedAlamat data={item} handleDelete={() => itemToDelete = item} />
+        <CardSelectedAlamat data={item} onOpen={(type) => dialog = {type, item}} />
     {/each}
 {:else}
     <p class="empty">Daftar print masih kosong.</p>
 {/if}
 
-{#if itemToDelete}
-    <PrintItemDialog item={itemToDelete} onClose={() => itemToDelete = null} />
+{#if dialog}
+    <PrintItemDialog {...dialog} onClose={() => dialog = null} />
 {/if}
 
 <style>

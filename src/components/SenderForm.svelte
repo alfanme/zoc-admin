@@ -1,10 +1,12 @@
 <script>
-    import {addToPrintSelection} from '../database/printSelection'
+    import {addToPrintSelection, updatePrintItem} from '../database/printSelection'
     import Customer from './Customer.svelte'
     import FormDialog from './FormDialog.svelte'
     import Icon from './Icon.svelte'
 
-    export let address
+    // Who the labels are for. Leave it out to change an item that is already in the list.
+    export let address = undefined
+    export let item = undefined
     export let title = 'Tambah ke daftar print'
     // Starts with a sender other than Pempek Zaskia.
     export let isCustom = false
@@ -16,8 +18,22 @@
         keterangan: 'IG: @pempekzaskia'
     }
 
+    // Only phone numbers typed here are saved with "HP." in front.
+    const PHONE_MARK = /^HP\. /
+
     let nama = '', hp = '', keterangan = ''
     let jumlah = 1
+
+    if (item) {
+        jumlah = item.jumlah
+        isCustom = item.pengirim.nama !== PEMPEK_ZASKIA.nama || item.pengirim.hp !== PEMPEK_ZASKIA.hp
+        if (isCustom) {
+            ({nama, hp, keterangan} = item.pengirim)
+            hp = hp.replace(PHONE_MARK, '')
+        }
+    }
+
+    const {nama: customer, hp: phone, alamat} = address ?? item.penerima
     let field
 
     // Counts as typing, so the form does not close by accident afterwards.
@@ -26,18 +42,25 @@
         field.dispatchEvent(new Event('input', {bubbles: true}))
     }
 
-    const handleSave = () => addToPrintSelection({
-        penerima: address,
-        pengirim: isCustom
+    const handleSave = () => {
+        const pengirim = isCustom
             ? {nama, hp: hp ? `HP. ${hp}` : '', keterangan}
-            : PEMPEK_ZASKIA,
-        jumlah
-    })
+            : PEMPEK_ZASKIA
+
+        return item
+            ? updatePrintItem(item.id, {pengirim, jumlah})
+            : addToPrintSelection({penerima: address, pengirim, jumlah})
+    }
 </script>
 
-<FormDialog submitLabel="Tambah" successMessage="{address.nama} masuk daftar print" onSave={handleSave} {onClose}>
+<FormDialog
+    submitLabel={item ? 'Simpan' : 'Tambah'}
+    successMessage={item ? 'Label diperbarui' : `${customer} masuk daftar print`}
+    onSave={handleSave}
+    {onClose}
+>
     <h2>{title}</h2>
-    <Customer nama={address.nama} hp={address.hp} alamat={address.alamat} boxed />
+    <Customer nama={customer} hp={phone} {alamat} boxed />
 
     <fieldset>
         <legend>Pengirim</legend>
