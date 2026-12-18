@@ -1,8 +1,10 @@
 <script>
     import {onDestroy} from 'svelte'
+    import {showToast} from './Toasts.svelte'
 
     export let submitLabel
     export let busyLabel = 'Menyimpan...'
+    export let successMessage
     export let errorMessage = 'Gagal menyimpan. Pastikan semua kolom terisi, lalu coba lagi.'
     export let accent = '#4088FF'
     // Runs on submit. The dialog closes when it resolves and shows an error when it rejects.
@@ -22,10 +24,12 @@
         failed = false
         try {
             await onSave()
+            showToast('success', successMessage)
             if (isOpen) onClose()
         } catch (error) {
             console.error(error)
             failed = true
+            if (!isOpen) showToast('error', errorMessage)
         }
         isSaving = false
     }

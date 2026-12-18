@@ -17,6 +17,7 @@
     },
     "dependencies": {
         "firebase": "13.5.1",
+        "svelte-sonner": "^1.2.3",
         "svelte-spa-router": "^5.1.1"
     }
 }

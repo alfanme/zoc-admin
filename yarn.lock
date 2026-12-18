@@ -1458,6 +1458,11 @@ svelte-loading-spinners@^0.3.6:
   resolved "https://registry.yarnpkg.com/svelte-loading-spinners/-/svelte-loading-spinners-0.3.6.tgz#75c301b6322dc61cdcce8a0600c03dea9c1c3890"
   integrity sha512-mthHQ2TwiwzTWzbFry3CBnVEfzqPOD9WkVw84OfSYzHRq6N9wgQ+yv37u81uPeuLU/ZOIPqhujpXquB1aol5ZQ==
 
+svelte-sonner@^1.2.3:
+  version "1.2.3"
+  resolved "https://registry.yarnpkg.com/svelte-sonner/-/svelte-sonner-1.2.3.tgz#5d21e94d72c68f519c8375607f5410b8855d7f87"
+  integrity sha512-SjQaDI/k6L/ordD2w84XOkGv3kaZwyGRsJzR+lHW097/aJCaydvp63VblMTFsrakm58BxRjUSySK/BWH9jdY1Q==
+
 svelte-spa-router@^5.1.1:
   version "5.1.1"
   resolved "https://registry.yarnpkg.com/svelte-spa-router/-/svelte-spa-router-5.1.1.tgz#35b8f1891f5aebd9d34860fc491f4ea65133cd60"

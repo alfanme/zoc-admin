@@ -6,6 +6,7 @@
 	import Printable from './components/Printable.svelte'
 	import NotFound from './components/NotFound.svelte'
 	import LoadingPage from './components/LoadingPage.svelte'
+	import Toasts from './components/Toasts.svelte'
 	import {isLogged, redirectFor} from './database/session'
 
 	const redirect = (logged) => {
@@ -47,6 +48,8 @@
 		<Router {routes} />
 	{/if}
 </div>
+
+<Toasts />
 
 <style>
 	div {

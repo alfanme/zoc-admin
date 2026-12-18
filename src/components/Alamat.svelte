@@ -108,7 +108,12 @@
 {#if dialog?.type === 'select'}
     <SenderForm address={dialog.address} onClose={closeDialog} />
 {:else if dialog?.type === 'delete'}
-    <DeleteDialog title="Hapus alamat ini?" onDelete={() => deleteAddress(dialog.address.id)} onClose={closeDialog}>
+    <DeleteDialog
+        title="Hapus alamat ini?"
+        successMessage="Alamat dihapus"
+        onDelete={() => deleteAddress(dialog.address.id)}
+        onClose={closeDialog}
+    >
         <p><b>{dialog.address.nama}</b></p>
         <p>Hp. {dialog.address.hp}</p>
         <p>{dialog.address.alamat}</p>
