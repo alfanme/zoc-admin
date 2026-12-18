@@ -1,6 +1,6 @@
 <script>
     import {push} from 'svelte-spa-router'
-    import {addressBook, deleteAddress, searchByName} from '../database/addressBook'
+    import {addressBook, deleteAddress, searchAddresses} from '../database/addressBook'
     import {downloadPdf, isFor, printSelection, toLabels} from '../database/printSelection'
     import Customer from './Customer.svelte'
     import Notice from './Notice.svelte'
@@ -17,11 +17,7 @@
 
     let search = ''
 
-    $: filtered = searchByName($addressBook.items, search)
-
-    const handleResetSearch = () => {
-        search = ''
-    }
+    $: filtered = searchAddresses($addressBook.items, search)
 
     // The open dialog: 'add', 'edit', 'select' or 'delete', with the address it is about.
     let dialog = null
@@ -63,12 +59,7 @@
             <h1>Pelanggan</h1>
             <button class="button" on:click={() => dialog = {type: 'add'}}><Icon name="user-plus" />Pelanggan baru</button>
         </div>
-        <div class='search-container'>
-            <input class="field" bind:value={search} type="text" placeholder='Cari nama pelanggan' aria-label='Cari pelanggan'>
-            {#if search.length}
-            <button on:click={handleResetSearch} class='button' aria-label='Hapus pencarian'><Icon name="x" /></button>
-            {/if}
-        </div>
+        <input class="field" bind:value={search} type="search" placeholder="Cari nama, HP, atau alamat" aria-label="Cari pelanggan">
         {#if $addressBook.loading}
             <div class='loading-container'>
                 <Loading />
@@ -160,8 +151,7 @@
         flex: 1;
     }
 
-    .button-group,
-    .search-container {
+    .button-group {
         display: flex;
         gap: 8px;
     }

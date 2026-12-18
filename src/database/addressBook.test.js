@@ -1,6 +1,6 @@
 import { addDoc, getDoc, getDocs, writeBatch } from 'firebase/firestore';
 import { beforeEach, expect, test, vi } from 'vitest';
-import { saveAddress, searchByName } from './addressBook';
+import { saveAddress, searchAddresses } from './addressBook';
 
 vi.mock('./firebase', () => ({ db: {} }));
 vi.mock('./session', () => ({}));
@@ -61,8 +61,15 @@ test('a failed save reaches the caller', async () => {
     await expect(saveAddress(budi)).rejects.toThrow('permission-denied');
 });
 
-test('search ignores case and matches any part of the name', () => {
-    const siti = { ...budi, nama: 'Siti' };
-    expect(searchByName([budi, siti], 'UD')).toEqual([budi]);
-    expect(searchByName([budi, siti], '')).toEqual([budi, siti]);
+test.each([
+    ['UD', 'part of a name'],
+    ['mawar', 'part of an address'],
+    ['0812-3456', 'a phone number as it was typed'],
+    ['0812 3456', 'a phone number typed another way'],
+    ['08123456', 'the digits of a phone number'],
+])('searching "%s" finds %s', (text) => {
+    const budi = { nama: 'Budi', hp: '0812-3456-7890', alamat: 'Jl. Mawar 1' };
+    const siti = { nama: 'Siti', hp: '0857-1111-2222', alamat: 'Jl. Melati 2' };
+    expect(searchAddresses([budi, siti], text)).toEqual([budi]);
+    expect(searchAddresses([budi, siti], ' ')).toEqual([budi, siti]);
 });
