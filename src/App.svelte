@@ -2,6 +2,7 @@
 	import {onMount, onDestroy} from 'svelte'
 	import Router, {replace} from 'svelte-spa-router'
 	import {wrap} from 'svelte-spa-router/wrap'
+	import {onAuthStateChanged} from 'firebase/auth'
 	import {auth} from './database/firebase'
 	import Login from './components/Login.svelte'
 	import Alamat from './components/Alamat.svelte'
@@ -14,7 +15,7 @@
 	let isLoading = true
 
     onMount(() => {
-        unsubscribe = auth.onAuthStateChanged((user) => {
+        unsubscribe = onAuthStateChanged(auth, (user) => {
             if (user) {
                 $isLogged = true
             } else {

@@ -1,4 +1,5 @@
 <script>
+    import {addDoc, collection} from 'firebase/firestore'
     import {db} from '../database/firebase'
     import {results, idToEdit} from '../store'
 
@@ -46,7 +47,7 @@
 
     const handlePrint = () => {
         const key = new Date().getTime()
-        db.collection('terpilih').add({
+        addDoc(collection(db, 'terpilih'), {
             key: key,
             jumlah: jumlah.value,
             penerima,

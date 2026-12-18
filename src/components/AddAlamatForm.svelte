@@ -1,4 +1,5 @@
 <script>
+    import {addDoc, collection} from 'firebase/firestore'
     import {db} from '../database/firebase'
     export let handleAddModal
 
@@ -8,7 +9,7 @@
 
     const addAlamat = () => {
         const key = new Date().getTime()
-        db.collection('alamat').add({
+        addDoc(collection(db, 'alamat'), {
             key, nama, hp, alamat
         })
         nama = ''

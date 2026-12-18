@@ -1,11 +1,12 @@
 <script>
+    import {deleteDoc, doc} from 'firebase/firestore'
     import {db} from '../database/firebase'
 
     export let data
     export let id
 
     const handleDelete = () => {
-        db.collection('terpilih').doc(id).delete()
+        deleteDoc(doc(db, 'terpilih', id))
     }
 </script>
 

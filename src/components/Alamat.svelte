@@ -1,6 +1,7 @@
 <script>
     import {onMount, onDestroy} from 'svelte'
     import {push} from 'svelte-spa-router'
+    import {collection, onSnapshot, orderBy, query} from 'firebase/firestore'
     import {auth, db} from '../database/firebase'
     import Navbar from './Navbar.svelte'
     import CardAlamat from './CardAlamat.svelte'
@@ -17,7 +18,7 @@
     let isLoadingAddresses = true;
     
     onMount(() => {
-        unsubscribe = db.collection('alamat').orderBy('key', 'desc').onSnapshot( data => {
+        unsubscribe = onSnapshot(query(collection(db, 'alamat'), orderBy('key', 'desc')), data => {
             $results = data.docs
             console.log('-- onSnapshot --', $results)
             isLoadingAddresses = false

@@ -1,4 +1,5 @@
 <script>
+    import { deleteDoc, doc } from "firebase/firestore";
     import { db } from "../database/firebase";
     import { idToEdit } from '../store'
 
@@ -8,7 +9,7 @@
     export let handleSenderModal
 
     const deleteAlamat = () => {
-        db.collection('alamat').doc(id).delete()
+        deleteDoc(doc(db, 'alamat', id))
     }
 
     const getId = () => {
