@@ -47,7 +47,9 @@ export const generatePdf = onRequest({
   }
 
   try {
-    const querySnapshots = await firestore.collection("terpilih").get();
+    const querySnapshots = await firestore.collection("terpilih")
+      .orderBy("key")
+      .get();
 
     const contents: Content[] = [];
 
