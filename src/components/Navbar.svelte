@@ -44,7 +44,7 @@
         font-size: 0.875rem;
     }
 
-    @media screen and (max-width: 680px) {
+    @media (max-width: 41.24rem) {
         div {
             padding: 10px 16px;
         }

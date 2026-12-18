@@ -16,7 +16,6 @@
 
 <style>
     .card {
-        margin-bottom: 16px;
         padding: 18px 16px 16px;
         border: 1px solid var(--line);
         border-radius: 14px;

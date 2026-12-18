@@ -20,10 +20,10 @@ vi.mock('../database/session', () => ({ logOut: vi.fn() }));
 vi.mock('../database/addressBook', () => ({ addressBook: list([]), searchAddresses: (items) => items }));
 vi.mock('../database/printSelection', () => ({
     printSelection: list([{ id: 'p1', jumlah: 1, penerima: { nama: 'Budi' }, pengirim: { nama: 'Pempek Zaskia' } }]),
-    isFor: vi.fn(),
-    toLabels: vi.fn(),
+    isFor: () => false,
+    toLabels: (items) => items,
     clearPrintSelection: vi.fn(),
-    countCustomers: vi.fn(),
+    countCustomers: (items) => items.length,
     downloadPdf: vi.fn(),
 }));
 

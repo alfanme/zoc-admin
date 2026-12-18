@@ -81,7 +81,7 @@
                 <Notice kind="stop" title="Isian belum disimpan." alert>Pilih Batalkan untuk menutup.</Notice>
             {/if}
         </div>
-        <div class="button-wrapper" class:only={!submitLabel}>
+        <div class:pair={submitLabel}>
             <button type="button" on:click={onClose} class="button cancel" class:plain={!submitLabel}>
                 {isSaving || !submitLabel ? 'Tutup' : 'Batalkan'}
             </button>
@@ -118,20 +118,14 @@
         background: #fff;
     }
 
+    .cancel {
+        width: 100%;
+    }
+
     .input-wrapper {
         min-width: 0;
         display: grid;
         gap: 16px;
         overflow-wrap: anywhere;
-    }
-
-    .button-wrapper {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-    }
-
-    .only {
-        grid-template-columns: 1fr;
     }
 </style>
