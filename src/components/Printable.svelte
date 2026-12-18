@@ -1,7 +1,8 @@
 <script>
     import {pop} from 'svelte-spa-router'
     import CardPrintable from './CardPrintable.svelte'
-    import {selectedAlamat} from '../store';
+    import Loading from './Loading.svelte'
+    import {printSelection, toLabels} from '../database/printSelection'
 
     let tintColor = '#000'
 
@@ -16,14 +17,18 @@
 </script>
 
 <div class="kertas">
-    {#each $selectedAlamat as s}
-        {#each [...Array(s.data().jumlah).keys()] as _}
-            <CardPrintable data={s.data()} {tintColor} />
+    {#if $printSelection.loading}
+        <Loading />
+    {:else if $printSelection.failed}
+        <p>Gagal memuat alamat terpilih. Muat ulang halaman ini.</p>
+    {:else}
+        {#each toLabels($printSelection.items) as label}
+            <CardPrintable data={label} {tintColor} />
         {/each}
-    {/each}
+    {/if}
 </div>
 <div class='control'>
-    <button on:click={handlePrint} class="print">PRINT SEKARANG</button>
+    <button on:click={handlePrint} disabled={$printSelection.loading || $printSelection.failed} class="print">PRINT SEKARANG</button>
     <button on:click={handleMainMenu} class="home">MENU UTAMA</button>
     <div class="color-picker">
         <label for="color">Pilih warna: </label>
