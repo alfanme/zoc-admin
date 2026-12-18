@@ -8,8 +8,11 @@
         // An open dialog covers everything except what was put on top after it.
         layer?.hidePopover?.()
         layer?.showPopover?.()
-        toast[type](message)
+        if (type === 'error') toast.error(message, {duration: 6000})
+        else toast[type](message)
     }
+
+    export const clearToasts = () => toast.dismiss()
 </script>
 
 <script>

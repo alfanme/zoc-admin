@@ -9,6 +9,7 @@
     import SenderForm from './SenderForm.svelte'
     import SelectedAlamat from './SelectedAlamat.svelte'
     import Loading from './Loading.svelte'
+    import {clearToasts, showToast} from './Toasts.svelte'
     import Offline from './Offline.svelte'
 
     let search = ''
@@ -35,17 +36,17 @@
     }
 
     let isDownloading = false
-    let downloadFailed = false
 
     const handleDownload = async () => {
         isDownloading = true
-        downloadFailed = false
+        clearToasts()
 
         try {
             await downloadPdf()
+            showToast('success', 'PDF label siap')
         } catch (error) {
             console.error(error)
-            downloadFailed = true
+            showToast('error', 'PDF gagal dibuat. Periksa internet, lalu coba lagi.')
         }
 
         isDownloading = false
@@ -97,17 +98,10 @@
             <div class='button-group'>
                 <button on:click={handlePrint}>PRINT</button>
                 <button on:click={handleDownload} disabled={isDownloading}>
-                    {#if isDownloading}
-                        <Loading size='2' />
-                    {:else}
-                        DOWNLOAD
-                    {/if}
+                    {isDownloading ? 'Membuat PDF...' : 'DOWNLOAD'}
                 </button>
             </div>
         </div>
-        {#if downloadFailed}
-            <p role="alert">Gagal mengunduh PDF. Coba lagi.</p>
-        {/if}
         <SelectedAlamat />
     </aside>
 </section>
