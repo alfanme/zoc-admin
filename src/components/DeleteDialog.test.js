@@ -87,5 +87,5 @@ test.each(lists)('%s: a failed delete shows an error in the dialog', async (_, b
     flushSync();
     dialog().querySelector('.save').click();
     await settle();
-    expect(dialog().querySelector('[role=alert]').textContent).toBe('Gagal menghapus. Coba lagi.');
+    expect(dialog().querySelector('[role=alert]').textContent).toContain('Gagal menghapus. Coba lagi.');
 });

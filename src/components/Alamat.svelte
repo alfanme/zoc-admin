@@ -2,6 +2,8 @@
     import {push} from 'svelte-spa-router'
     import {addressBook, deleteAddress, searchByName} from '../database/addressBook'
     import {downloadPdf, isFor, printSelection, toLabels} from '../database/printSelection'
+    import Customer from './Customer.svelte'
+    import Notice from './Notice.svelte'
     import Navbar from './Navbar.svelte'
     import CardAlamat from './CardAlamat.svelte'
     import AlamatForm from './AlamatForm.svelte'
@@ -74,7 +76,7 @@
         {:else if $addressBook.offline}
             <Offline />
         {:else if $addressBook.failed}
-            <p class='no-data' role='alert'>Gagal memuat pelanggan. Muat ulang halaman ini.</p>
+            <Notice kind="stop" title="Gagal memuat pelanggan" alert>Muat ulang halaman ini.</Notice>
         {:else}
             <p class='found'>{search ? `${filtered.length} dari ` : ''}{$addressBook.items.length} pelanggan</p>
             <div class='alamat-wrapper'>
@@ -120,13 +122,13 @@
         onDelete={() => deleteAddress(dialog.address.id)}
         onClose={closeDialog}
     >
-        <p><b>{dialog.address.nama}</b></p>
-        <p>Hp. {dialog.address.hp}</p>
-        <p>{dialog.address.alamat}</p>
+        <Customer nama={dialog.address.nama} hp={dialog.address.hp} alamat={dialog.address.alamat} boxed />
         {#if labelsToPrint}
-            <p class="note"><b>Masih ada di daftar print.</b> {labelsToPrint} label tetap tercetak, kecuali dihapus juga dari daftar print.</p>
+            <Notice kind="warn" title="Masih ada di daftar print">
+                {labelsToPrint} label tetap tercetak, kecuali dihapus juga dari daftar print.
+            </Notice>
         {/if}
-        <p class="note">Tidak bisa dikembalikan. Data pelanggan ini terhapus selamanya.</p>
+        <Notice kind="stop" title="Tidak bisa dikembalikan">Data pelanggan ini terhapus selamanya.</Notice>
     </DeleteDialog>
 {:else if dialog}
     <AlamatForm address={dialog.address} onClose={closeDialog} />
@@ -146,7 +148,16 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
+        flex-wrap: wrap;
         gap: 10px;
+    }
+
+    aside .button-group {
+        width: 100%;
+    }
+
+    aside .button {
+        flex: 1;
     }
 
     .button-group,

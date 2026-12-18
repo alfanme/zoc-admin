@@ -15,7 +15,7 @@
     onSave={() => saveAddress(draft)}
     {onClose}
 >
-    <h1>{address ? 'Ubah pelanggan' : 'Pelanggan baru'}</h1>
+    <h2>{address ? 'Ubah pelanggan' : 'Pelanggan baru'}</h2>
     <input class="field" bind:value={draft.nama} type="text" placeholder="Nama" required>
     <input class="field" bind:value={draft.hp} type="text" placeholder="No. HP" required>
     <textarea class="field" bind:value={draft.alamat} placeholder='Alamat' required></textarea>
