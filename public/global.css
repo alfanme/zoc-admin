@@ -265,3 +265,9 @@ label {
         transition: none !important;
     }
 }
+
+@media print {
+    body {
+        background: #fff;
+    }
+}
