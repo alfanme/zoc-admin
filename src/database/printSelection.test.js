@@ -53,8 +53,13 @@ test('the list goes from loading to plain records, and is forgotten afterwards',
     const unsubscribe = printSelection.subscribe(v => value = v);
     expect(value.loading).toBe(true);
 
-    onSnapshot.mock.calls[0][1]({ docs: [{ id: 'x', data: () => ({ jumlah: 1 }) }] });
-    expect(value).toEqual({ loading: false, failed: false, items: [{ id: 'x', jumlah: 1 }] });
+    const answer = onSnapshot.mock.calls[0][2];
+    answer({ docs: [], empty: true, metadata: { fromCache: true } });
+    expect(value).toEqual({ loading: false, failed: false, offline: true, items: [] });
+    answer({ docs: [], empty: true, metadata: { fromCache: false } });
+    expect(value.offline).toBe(false);
+    answer({ docs: [{ id: 'x', data: () => ({ jumlah: 1 }) }], empty: false, metadata: { fromCache: true } });
+    expect(value).toEqual({ loading: false, failed: false, offline: false, items: [{ id: 'x', jumlah: 1 }] });
 
     unsubscribe();
     expect(stopListening).toHaveBeenCalled();
@@ -67,8 +72,8 @@ test('a failed load stops loading and is reported', () => {
     onSnapshot.mockReturnValue(() => {});
     let value;
     const unsubscribe = printSelection.subscribe(v => value = v);
-    onSnapshot.mock.calls[0][2](new Error('permission-denied'));
-    expect(value).toEqual({ loading: false, failed: true, items: [] });
+    onSnapshot.mock.calls[0][3](new Error('permission-denied'));
+    expect(value).toEqual({ loading: false, failed: true, offline: false, items: [] });
     unsubscribe();
 });
 

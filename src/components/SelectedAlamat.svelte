@@ -3,6 +3,7 @@
     import CardSelectedAlamat from './CardSelectedAlamat.svelte'
     import DeleteDialog from './DeleteDialog.svelte'
     import Loading from './Loading.svelte'
+    import Offline from './Offline.svelte'
 
     // The item waiting for the user to confirm its removal.
     let itemToDelete = null
@@ -12,6 +13,8 @@
     <div>
         <Loading />
     </div>
+{:else if $printSelection.offline}
+    <Offline />
 {:else if $printSelection.failed}
     <p>Gagal memuat alamat terpilih. Muat ulang halaman ini.</p>
 {:else if $printSelection.items.length}
