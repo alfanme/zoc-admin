@@ -76,10 +76,6 @@ textarea {
     transition: background 0.15s, color 0.15s;
 }
 
-.button.plain {
-    background: transparent;
-}
-
 .button.primary {
     color: #fff;
     background: var(--blue);
@@ -98,6 +94,10 @@ textarea {
 .button.soft-danger {
     color: var(--red);
     background: var(--red-tint);
+}
+
+.button.plain {
+    background: transparent;
 }
 
 /* Phones keep the last tapped button in its hover state, so this is for a mouse only. */
