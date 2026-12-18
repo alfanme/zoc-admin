@@ -12,7 +12,7 @@
     busyLabel="Menghapus..."
     {successMessage}
     errorMessage="Gagal menghapus. Coba lagi."
-    accent="red"
+    danger
     onSave={onDelete}
     {onClose}
 >
@@ -23,12 +23,7 @@
 </FormDialog>
 
 <style>
-    div {
-        line-height: 1.5;
-        overflow-wrap: anywhere;
-    }
-
     div :global(.note) {
-        margin-top: 15px;
+        margin-top: 16px;
     }
 </style>

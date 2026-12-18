@@ -20,48 +20,32 @@
         {#if failed}
             <p role="alert">Gagal keluar. Coba lagi.</p>
         {/if}
-        <button on:click={handleLogout}>Keluar</button>
+        <button class="button plain" on:click={handleLogout}>Keluar</button>
     </nav>
 </div>
 
 <style>
     div {
-        height: 80px;
-        padding: 0 25px;
-        background: #eee;
-        border: 1px solid #eee;
+        padding: 10px 24px;
+        border-bottom: 1px solid var(--line);
+        background: #fff;
     }
 
     nav {
-        height: 100%;
         display: flex;
         justify-content: space-between;
         align-items: center;
+        gap: 10px;
     }
 
-    button {
-        width: 100px;
-        height: 40px;
-        margin: 0;
-        border: none;
-        border-radius: 0;
-        outline: none;
-        color: #fff;
-        background: red;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        border-radius: 10px;
+    p {
+        color: var(--red-hover);
+        font-size: 0.875rem;
     }
 
     @media screen and (max-width: 680px) {
-        button {
-            font-size: 16px;
-            border-radius: 7.5px;
+        div {
+            padding: 10px 16px;
         }
-    }
-
-    button:hover, button:active {
-        background: #fff;
-        color: red;
     }
 </style>

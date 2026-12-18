@@ -3,4 +3,4 @@
     export let size = '3'
 </script>
 
-<Pulse {size} unit='rem' color="#4088FF" duration="1s" />
+<Pulse {size} unit='rem' color="#1d4ed8" duration="1s" />

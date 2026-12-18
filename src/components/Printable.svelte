@@ -31,8 +31,8 @@
     {/if}
 </div>
 <div class='control'>
-    <button on:click={handlePrint} disabled={!$printSelection.items.length} class="print">Print sekarang</button>
-    <button on:click={handleMainMenu} class="home">Kembali</button>
+    <button on:click={handlePrint} disabled={!$printSelection.items.length} class="button primary">Print sekarang</button>
+    <button on:click={handleMainMenu} class="button">Kembali</button>
     <div class="color-picker">
         <label for="color">Warna tinta</label>
         <input id="color" type="color" bind:value={tintColor} class="picker">
@@ -45,7 +45,8 @@
         width: 21cm;
         min-height: 29.7cm;
         padding: 20px;
-        border: 1px dashed #ccc;
+        border: 1px dashed var(--border);
+        background: #fff;
         display: grid;
         gap: 40px;
         grid-template-columns: repeat(2, auto);
@@ -57,28 +58,8 @@
             width: 100%;
             display: flex;
             flex-direction: column;
-            margin-bottom: 150px;
+            margin-bottom: 190px;
         }
-    }
-
-    button {
-        width: 100%;
-        padding: 10px;
-        border: none;
-        color: #333;
-        background: #eee;
-        border-radius: 7.5px;
-        cursor: pointer;
-    }
-
-    .print {
-        color: #fff;
-        background: #4088FF;
-    }
-
-    .home:hover {
-        color: #fff;
-        background: orange;
     }
 
     .control {
@@ -87,11 +68,12 @@
         right: 100px;
         display: flex;
         flex-direction: column;
+        gap: 8px;
     }
 
     @media screen and (max-width: 680px) {
         .control {
-            padding: 25px;
+            padding: 16px;
             background: #fff;
             width: 100%;
             top: auto;
@@ -118,7 +100,6 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-top: 16px;
     }
     .picker {
         width: 50px;
