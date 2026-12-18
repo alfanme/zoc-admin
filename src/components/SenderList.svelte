@@ -4,6 +4,7 @@
     import FormDialog from './FormDialog.svelte'
     import Icon from './Icon.svelte'
     import PrintItemButtons from './PrintItemButtons.svelte'
+    import PrintItemCounter from './PrintItemCounter.svelte'
     import PrintItemDialog from './PrintItemDialog.svelte'
     import SenderForm from './SenderForm.svelte'
 
@@ -34,7 +35,7 @@
                 <div class="sender">
                     <div class="head">
                         <p class="nama"><Icon name="store" />{item.pengirim.nama}</p>
-                        <span>{item.jumlah} label</span>
+                        <PrintItemCounter {item} />
                     </div>
                     <PrintItemButtons {item} onOpen={(type) => dialog = {type, item}} />
                 </div>

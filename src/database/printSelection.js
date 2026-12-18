@@ -1,4 +1,4 @@
-import { addDoc, collection, deleteDoc, doc, orderBy, query, updateDoc } from 'firebase/firestore';
+import { addDoc, collection, deleteDoc, doc, increment, orderBy, query, updateDoc } from 'firebase/firestore';
 import { db } from './firebase';
 import { liveList } from './liveList';
 import { getToken } from './session';
@@ -35,6 +35,11 @@ export const updatePrintItem = async (id, { pengirim, jumlah }) => {
     checkAmount(jumlah);
     await updateDoc(doc(db, 'terpilih', id), { pengirim, jumlah });
 };
+
+// Adds to the saved amount, so labels added by two admins at the same time all count.
+// shortcut: two admins lowering 2 at the same moment leave 0, which prints nothing and can be
+// raised again; use a transaction if that ever matters, but those do not work offline.
+export const changeAmount = (id, by) => updateDoc(doc(db, 'terpilih', id), { jumlah: increment(by) });
 
 export const removeFromPrintSelection = (id) => deleteDoc(doc(db, 'terpilih', id));
 
