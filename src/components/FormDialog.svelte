@@ -14,6 +14,23 @@
     let isSaving = false
     let failed = false
 
+    // Whether something was typed or chosen, and whether the user was told it would be lost.
+    let isDirty = false
+    let warned = false
+
+    // Clicking outside, Escape and the Android back button are easy to hit by accident.
+    const closeUnlessTyped = () => {
+        if (isDirty && !isSaving) warned = true
+        else onClose()
+    }
+
+    const handleKeydown = (event) => {
+        // Chrome closes a dialog on the second Escape without asking; stopping the key prevents that.
+        if (event.key !== 'Escape') return
+        event.preventDefault()
+        closeUnlessTyped()
+    }
+
     // Closing the dialog does not stop a save that is still waiting for a connection,
     // so a late save must not close whichever dialog is open by then.
     let isOpen = true
@@ -22,6 +39,7 @@
     const handleSubmit = async () => {
         isSaving = true
         failed = false
+        warned = false
         try {
             await onSave()
             showToast('success', successMessage)
@@ -42,14 +60,22 @@
     }
 </script>
 
-<!-- Escape fires "cancel", so clicking outside already has a keyboard equivalent. -->
-<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-<dialog use:modal on:cancel|preventDefault={onClose} on:click|self={onClose} style="--accent: {accent}">
-    <form class="card" on:submit|preventDefault={handleSubmit}>
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<dialog
+    use:modal
+    on:keydown={handleKeydown}
+    on:cancel|preventDefault={closeUnlessTyped}
+    on:close={onClose}
+    on:click|self={closeUnlessTyped}
+    style="--accent: {accent}"
+>
+    <form class="card" on:submit|preventDefault={handleSubmit} on:input={() => isDirty = true}>
         <div class="input-wrapper">
             <slot />
             {#if failed}
                 <p role="alert">{errorMessage}</p>
+            {:else if warned}
+                <p role="alert">Isian belum disimpan. Pilih Batalkan untuk menutup.</p>
             {/if}
         </div>
         <div class="button-wrapper">
