@@ -3,11 +3,15 @@
 
     let layer
 
-    // Works from anywhere in the app. The type is 'success' or 'error'.
-    export const showToast = (type, message) => {
-        // An open dialog covers everything except what was put on top after it.
+    // An open dialog covers everything except what was put on top after it.
+    export const raiseToasts = () => {
         layer?.hidePopover?.()
         layer?.showPopover?.()
+    }
+
+    // Works from anywhere in the app. The type is 'success' or 'error'.
+    export const showToast = (type, message) => {
+        raiseToasts()
         if (type === 'error') toast.error(message, {duration: 6000})
         else toast[type](message)
     }

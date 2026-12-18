@@ -1,16 +1,17 @@
 <script>
     import {onDestroy} from 'svelte'
     import Notice from './Notice.svelte'
-    import {showToast} from './Toasts.svelte'
+    import {raiseToasts, showToast} from './Toasts.svelte'
 
-    export let submitLabel
+    // Leave it out for a dialog with nothing to save.
+    export let submitLabel = undefined
     export let busyLabel = 'Menyimpan...'
-    export let successMessage
+    export let successMessage = undefined
     export let errorMessage = 'Gagal menyimpan. Pastikan semua kolom terisi, lalu coba lagi.'
     // For a dialog that deletes something.
     export let danger = false
     // Runs on submit. The dialog closes when it resolves and shows an error when it rejects.
-    export let onSave
+    export let onSave = undefined
     export let onClose
 
     let isSaving = false
@@ -58,6 +59,7 @@
         // Removing an open dialog does not give focus back to the button that opened it.
         const opener = document.activeElement
         node.showModal()
+        raiseToasts()
         return {destroy: () => opener.focus()}
     }
 </script>
@@ -79,9 +81,13 @@
                 <Notice kind="stop" title="Isian belum disimpan." alert>Pilih Batalkan untuk menutup.</Notice>
             {/if}
         </div>
-        <div class="button-wrapper">
-            <button type="button" on:click={onClose} class="button cancel">{isSaving ? 'Tutup' : 'Batalkan'}</button>
-            <button disabled={isSaving} class="button save" class:primary={!danger} class:danger>{isSaving ? busyLabel : submitLabel}</button>
+        <div class="button-wrapper" class:only={!submitLabel}>
+            <button type="button" on:click={onClose} class="button cancel" class:plain={!submitLabel}>
+                {isSaving || !submitLabel ? 'Tutup' : 'Batalkan'}
+            </button>
+            {#if submitLabel}
+                <button disabled={isSaving} class="button save" class:primary={!danger} class:danger>{isSaving ? busyLabel : submitLabel}</button>
+            {/if}
         </div>
     </form>
 </dialog>
@@ -122,5 +128,9 @@
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 8px;
+    }
+
+    .only {
+        grid-template-columns: 1fr;
     }
 </style>

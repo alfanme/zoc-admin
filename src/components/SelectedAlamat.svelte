@@ -1,11 +1,10 @@
 <script>
-    import {printSelection, removeFromPrintSelection} from '../database/printSelection'
+    import {printSelection} from '../database/printSelection'
     import CardSelectedAlamat from './CardSelectedAlamat.svelte'
-    import Customer from './Customer.svelte'
-    import DeleteDialog from './DeleteDialog.svelte'
     import Loading from './Loading.svelte'
     import Notice from './Notice.svelte'
     import Offline from './Offline.svelte'
+    import PrintItemDialog from './PrintItemDialog.svelte'
 
     // The item waiting for the user to confirm its removal.
     let itemToDelete = null
@@ -28,20 +27,7 @@
 {/if}
 
 {#if itemToDelete}
-    <DeleteDialog
-        title="Hapus dari daftar print?"
-        successMessage="Dihapus dari daftar print"
-        onDelete={() => removeFromPrintSelection(itemToDelete.id)}
-        onClose={() => itemToDelete = null}
-    >
-        <Customer
-            {...itemToDelete.penerima}
-            pengirim={itemToDelete.pengirim.nama}
-            jumlah={itemToDelete.jumlah}
-            boxed
-        />
-        <Notice kind="calm" title="Data pelanggan tetap tersimpan." />
-    </DeleteDialog>
+    <PrintItemDialog item={itemToDelete} onClose={() => itemToDelete = null} />
 {/if}
 
 <style>

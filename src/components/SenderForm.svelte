@@ -5,6 +5,9 @@
     import Icon from './Icon.svelte'
 
     export let address
+    export let title = 'Tambah ke daftar print'
+    // Starts with a sender other than Pempek Zaskia.
+    export let isCustom = false
     export let onClose
 
     const PEMPEK_ZASKIA = {
@@ -13,7 +16,6 @@
         keterangan: 'IG: @pempekzaskia'
     }
 
-    let isCustom = false
     let nama = '', hp = '', keterangan = ''
     let jumlah = 1
     let field
@@ -34,7 +36,7 @@
 </script>
 
 <FormDialog submitLabel="Tambah" successMessage="{address.nama} masuk daftar print" onSave={handleSave} {onClose}>
-    <h2>Tambah ke daftar print</h2>
+    <h2>{title}</h2>
     <Customer nama={address.nama} hp={address.hp} alamat={address.alamat} boxed />
 
     <fieldset>

@@ -9,6 +9,7 @@
     import AlamatForm from './AlamatForm.svelte'
     import DeleteDialog from './DeleteDialog.svelte'
     import SenderForm from './SenderForm.svelte'
+    import SenderList from './SenderList.svelte'
     import SelectedAlamat from './SelectedAlamat.svelte'
     import Loading from './Loading.svelte'
     import {clearToasts, showToast} from './Toasts.svelte'
@@ -19,12 +20,11 @@
 
     $: filtered = searchAddresses($addressBook.items, search)
 
-    // The open dialog: 'add', 'edit', 'select' or 'delete', with the address it is about.
+    // The open dialog: 'add', 'edit', 'select', 'senders' or 'delete', with the address it is about.
     let dialog = null
 
-    $: labelsToPrint = dialog?.type === 'delete'
-        ? toLabels($printSelection.items.filter(item => isFor(item, dialog.address))).length
-        : 0
+    $: countLabels = (address) =>
+        toLabels($printSelection.items.filter(item => isFor(item, address))).length
 
     const closeDialog = () => {
         dialog = null
@@ -75,9 +75,10 @@
                     {#each filtered as address (address.id)}
                         <CardAlamat
                             penerima={address}
+                            jumlah={countLabels(address)}
                             handleDelete={() => dialog = {type: 'delete', address}}
                             handleEdit={() => dialog = {type: 'edit', address}}
-                            handleSelect={() => dialog = {type: 'select', address}}
+                            handleSelect={() => dialog = {type: countLabels(address) ? 'senders' : 'select', address}}
                         />
                     {/each}
                 {:else}
@@ -106,6 +107,8 @@
 
 {#if dialog?.type === 'select'}
     <SenderForm address={dialog.address} onClose={closeDialog} />
+{:else if dialog?.type === 'senders'}
+    <SenderList address={dialog.address} onClose={closeDialog} />
 {:else if dialog?.type === 'delete'}
     <DeleteDialog
         title="Hapus pelanggan ini?"
@@ -114,15 +117,19 @@
         onClose={closeDialog}
     >
         <Customer nama={dialog.address.nama} hp={dialog.address.hp} alamat={dialog.address.alamat} boxed />
-        {#if labelsToPrint}
+        {#if countLabels(dialog.address)}
             <Notice kind="warn" title="Masih ada di daftar print">
-                {labelsToPrint} label tetap tercetak, kecuali dihapus juga dari daftar print.
+                {countLabels(dialog.address)} label tetap tercetak, kecuali dihapus juga dari daftar print.
             </Notice>
         {/if}
         <Notice kind="stop" title="Tidak bisa dikembalikan">Data pelanggan ini terhapus selamanya.</Notice>
     </DeleteDialog>
 {:else if dialog}
-    <AlamatForm address={dialog.address} onClose={closeDialog} />
+    <AlamatForm
+        address={dialog.address}
+        isInPrintList={dialog.address && countLabels(dialog.address) > 0}
+        onClose={closeDialog}
+    />
 {/if}
 
 <style>
