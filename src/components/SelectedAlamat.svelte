@@ -1,12 +1,13 @@
 <script>
     import {onMount, onDestroy} from 'svelte'
+    import {collection, onSnapshot, orderBy, query} from 'firebase/firestore'
     import {db} from '../database/firebase'
     import {selectedAlamat} from '../store'
     import CardSelectedAlamat from './CardSelectedAlamat.svelte'
 
     let unsubscribe
     onMount(() => {
-        unsubscribe = db.collection('terpilih').orderBy('key').onSnapshot(data => {
+        unsubscribe = onSnapshot(query(collection(db, 'terpilih'), orderBy('key')), data => {
             $selectedAlamat = data.docs
             console.log('-- onSnapShot Selected --', $selectedAlamat)
         })

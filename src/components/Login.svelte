@@ -1,4 +1,5 @@
 <script>
+    import {signInWithEmailAndPassword} from 'firebase/auth'
     import {auth} from '../database/firebase'
 
     let email
@@ -7,7 +8,7 @@
     let loginFailedMessage=''
 
     const handleLogin = () => {
-        const unsubscribe = auth.signInWithEmailAndPassword(email, password)
+        const unsubscribe = signInWithEmailAndPassword(auth, email, password)
         .catch((error) => {
             loginFailedMessage = error.message;
         });

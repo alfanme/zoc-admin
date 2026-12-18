@@ -1,9 +1,10 @@
 <script>
+    import {signOut} from 'firebase/auth'
     import {auth} from '../database/firebase'
     import {isLogged} from '../store'
 
     const handleLogout = () => {
-        auth.signOut()
+        signOut(auth)
         $isLogged = false
     }
 </script>

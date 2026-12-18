@@ -1,4 +1,5 @@
 <script>
+    import {doc, updateDoc} from 'firebase/firestore'
     import {db} from '../database/firebase'
     import {results, idToEdit} from '../store'
 
@@ -14,7 +15,7 @@
     })
 
     const editAlamat = () => {
-        db.collection('alamat').doc($idToEdit).update({
+        updateDoc(doc(db, 'alamat', $idToEdit), {
             nama: dataToEdit.nama,
             hp: dataToEdit.hp,
             alamat: dataToEdit.alamat
