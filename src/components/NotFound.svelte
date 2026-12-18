@@ -1,6 +1,6 @@
 <script>
     import {link} from 'svelte-spa-router'
-    import {isLogged} from '../store'
+    import {isLogged} from '../database/session'
 </script>
 
 <div>

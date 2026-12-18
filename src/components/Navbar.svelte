@@ -1,17 +1,25 @@
 <script>
-    import {signOut} from 'firebase/auth'
-    import {auth} from '../database/firebase'
-    import {isLogged} from '../store'
+    import {logOut} from '../database/session'
 
-    const handleLogout = () => {
-        signOut(auth)
-        $isLogged = false
+    let failed = false
+
+    const handleLogout = async () => {
+        failed = false
+        try {
+            await logOut()
+        } catch (error) {
+            console.error(error)
+            failed = true
+        }
     }
 </script>
 
 <div>
     <nav>
         <h1>ZOC [Admin App]</h1>
+        {#if failed}
+            <p role="alert">Gagal log out. Coba lagi.</p>
+        {/if}
         <button on:click={handleLogout}>Log out</button>
     </nav>
 </div>

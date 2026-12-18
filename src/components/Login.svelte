@@ -1,22 +1,17 @@
 <script>
-    import {signInWithEmailAndPassword} from 'firebase/auth'
-    import {auth} from '../database/firebase'
+    import {logIn} from '../database/session'
 
     let email
     let password
 
     let loginFailedMessage=''
 
-    const handleLogin = () => {
-        const unsubscribe = signInWithEmailAndPassword(auth, email, password)
-        .catch((error) => {
+    const handleLogin = async () => {
+        try {
+            await logIn(email, password)
+        } catch (error) {
             loginFailedMessage = error.message;
-        });
-
-        console.log('-- Login triggered --')
-
-        console.log('-- Login unsubscribed --')
-        return unsubscribe
+        }
     }
 </script>
 

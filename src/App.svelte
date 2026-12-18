@@ -1,41 +1,19 @@
 <script>
-	import {onMount, onDestroy} from 'svelte'
-	import Router, {replace} from 'svelte-spa-router'
+	import Router, {replace, router} from 'svelte-spa-router'
 	import {wrap} from 'svelte-spa-router/wrap'
-	import {onAuthStateChanged} from 'firebase/auth'
-	import {auth} from './database/firebase'
 	import Login from './components/Login.svelte'
 	import Alamat from './components/Alamat.svelte'
 	import Printable from './components/Printable.svelte'
 	import NotFound from './components/NotFound.svelte'
 	import LoadingPage from './components/LoadingPage.svelte'
-	import {isLogged} from './store'
+	import {isLogged, redirectFor} from './database/session'
 
-	let unsubscribe
-	let isLoading = true
-
-    onMount(() => {
-        unsubscribe = onAuthStateChanged(auth, (user) => {
-            if (user) {
-                $isLogged = true
-            } else {
-                $isLogged = false
-            }
-            console.log('-- onAuthChanged --', $isLogged)
-			isLoading = false
-        });
-    })
-    
-    onDestroy(() => {
-        unsubscribe()
-        console.log('-- unsubscribed onAuthChanged --', unsubscribe)
-    })
-
-	$: if ($isLogged) {
-		replace('/alamat')
-	} else {
-		replace('/login')
+	const redirect = (logged) => {
+		const target = redirectFor(logged, router.location)
+		if (target) replace(target)
 	}
+
+	$: if ($isLogged !== undefined) redirect($isLogged)
 
 	const routes = {
 		'/login': wrap({
@@ -63,7 +41,7 @@
 
 
 <div>
-	{#if isLoading}
+	{#if $isLogged === undefined}
 		<LoadingPage />
 	{:else}
 		<Router {routes} />
