@@ -1,7 +1,7 @@
 <script>
     import {push} from 'svelte-spa-router'
     import {addressBook, deleteAddress, searchByName} from '../database/addressBook'
-    import {downloadPdf} from '../database/printSelection'
+    import {downloadPdf, isFor, printSelection, toLabels} from '../database/printSelection'
     import Navbar from './Navbar.svelte'
     import CardAlamat from './CardAlamat.svelte'
     import AlamatForm from './AlamatForm.svelte'
@@ -20,6 +20,10 @@
 
     // The open dialog: 'add', 'edit', 'select' or 'delete', with the address it is about.
     let dialog = null
+
+    $: labelsToPrint = dialog?.type === 'delete'
+        ? toLabels($printSelection.items.filter(item => isFor(item, dialog.address))).length
+        : 0
 
     const closeDialog = () => {
         dialog = null
@@ -117,6 +121,9 @@
         <p><b>{dialog.address.nama}</b></p>
         <p>Hp. {dialog.address.hp}</p>
         <p>{dialog.address.alamat}</p>
+        {#if labelsToPrint}
+            <p class="note"><b>Masih ada di daftar print.</b> {labelsToPrint} label tetap tercetak, kecuali dihapus juga dari daftar print.</p>
+        {/if}
         <p class="note">Data yang dihapus tidak bisa dikembalikan.</p>
     </DeleteDialog>
 {:else if dialog}
