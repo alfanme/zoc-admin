@@ -1,12 +1,18 @@
 <script>
-    import {deleteDoc, doc} from 'firebase/firestore'
-    import {db} from '../database/firebase'
+    import {removeFromPrintSelection} from '../database/printSelection'
 
     export let data
-    export let id
 
-    const handleDelete = () => {
-        deleteDoc(doc(db, 'terpilih', id))
+    let failed = false
+
+    const handleDelete = async () => {
+        failed = false
+        try {
+            await removeFromPrintSelection(data.id)
+        } catch (error) {
+            console.error(error)
+            failed = true
+        }
     }
 </script>
 
@@ -17,6 +23,9 @@
     <div class="text-wrapper">
         <p class='penerima'>{data.penerima.nama}</p>
         <p>Pengirim: {data.pengirim.nama}</p>
+        {#if failed}
+            <p role="alert">Gagal menghapus.</p>
+        {/if}
     </div>
     <div>
         <h3>{data.jumlah}</h3>

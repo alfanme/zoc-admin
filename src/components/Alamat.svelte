@@ -2,7 +2,8 @@
     import {onMount, onDestroy} from 'svelte'
     import {push} from 'svelte-spa-router'
     import {collection, onSnapshot, orderBy, query} from 'firebase/firestore'
-    import {auth, db} from '../database/firebase'
+    import {db} from '../database/firebase'
+    import {downloadPdf} from '../database/printSelection'
     import Navbar from './Navbar.svelte'
     import CardAlamat from './CardAlamat.svelte'
     import AddAlamatForm from './AddAlamatForm.svelte'
@@ -57,40 +58,20 @@
     }
 
     let isDownloading = false
+    let downloadFailed = false
 
     const handleDownload = async () => {
         isDownloading = true
+        downloadFailed = false
 
-        await auth.currentUser.getIdToken()
-        .then(token => fetch(`${import.meta.env.VITE_FIREBASE_FUNCTIONS_BASE_URL}/generatePdf`, {
-            method: 'GET',
-            headers: { Authorization: `Bearer ${token}` },
-        }))
-        .then(async response => {
-            if (!response.ok) {
-                throw new Error('Network response was not OK');
-            }
-            
-            const filename = response.headers
-                .get('Content-Disposition')
-                .split(';')
-                .map(part => part.trim())
-                .find(part => part.startsWith('filename='))
-                .split('=')[1];
-            
-            const url = URL.createObjectURL(await response.blob());
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = filename;
-            link.click();
-            setTimeout(() => URL.revokeObjectURL(url), 60000);
-        })
-        .catch(error => {
-            console.error('Error:', error);
-        })
-        .finally(() => {
-            isDownloading = false
-        })
+        try {
+            await downloadPdf()
+        } catch (error) {
+            console.error(error)
+            downloadFailed = true
+        }
+
+        isDownloading = false
     }
 </script>
 
@@ -129,7 +110,7 @@
             <h1>Alamat Terpilih</h1>
             <div class='button-group'>
                 <button on:click={handlePrint}>PRINT</button>
-                <button on:click={handleDownload}>
+                <button on:click={handleDownload} disabled={isDownloading}>
                     {#if isDownloading}
                         <Loading size='2' />
                     {:else}
@@ -138,13 +119,10 @@
                 </button>
             </div>
         </div>
-        {#if isLoadingAddresses}
-            <div class='loading-container'>
-                <Loading />
-            </div>
-        {:else}
-            <SelectedAlamat />
+        {#if downloadFailed}
+            <p role="alert">Gagal mengunduh PDF. Coba lagi.</p>
         {/if}
+        <SelectedAlamat />
     </aside>
 </section>
 

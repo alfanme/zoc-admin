@@ -1,0 +1,81 @@
+import { addDoc, onSnapshot } from 'firebase/firestore';
+import { get } from 'svelte/store';
+import { beforeEach, expect, test, vi } from 'vitest';
+import { addToPrintSelection, downloadPdf, printSelection, toLabels } from './printSelection';
+
+vi.mock('./firebase', () => ({
+    auth: { currentUser: { getIdToken: async () => 'token' } },
+    db: {},
+}));
+vi.mock('firebase/firestore', () => ({
+    addDoc: vi.fn(),
+    collection: vi.fn(),
+    deleteDoc: vi.fn(),
+    doc: vi.fn(),
+    onSnapshot: vi.fn(),
+    orderBy: vi.fn(),
+    query: vi.fn(),
+}));
+
+beforeEach(() => vi.resetAllMocks());
+
+const penerima = { id: 'a1', key: 1, nama: 'Budi', hp: '0812', alamat: 'Jl. Mawar 1' };
+const pengirim = { nama: 'Pempek Zaskia', hp: '', keterangan: '' };
+
+test.each([-1, 0, 1.5, null, '2'])('an amount of %j is rejected and not saved', async (jumlah) => {
+    await expect(addToPrintSelection({ penerima, pengirim, jumlah })).rejects.toThrow('Jumlah');
+    expect(addDoc).not.toHaveBeenCalled();
+});
+
+test('a valid choice is saved with only the recipient details', async () => {
+    await addToPrintSelection({ penerima, pengirim, jumlah: 2 });
+    expect(addDoc.mock.calls[0][1]).toEqual({
+        key: expect.any(Number),
+        jumlah: 2,
+        penerima: { nama: 'Budi', hp: '0812', alamat: 'Jl. Mawar 1' },
+        pengirim,
+    });
+});
+
+test('a failed save reaches the caller', async () => {
+    addDoc.mockRejectedValue(new Error('permission-denied'));
+    await expect(addToPrintSelection({ penerima, pengirim, jumlah: 1 })).rejects.toThrow('permission-denied');
+});
+
+test('each address is repeated by its amount, and old bad rows do not break printing', () => {
+    const items = [2, -1, 1.5, null].map((jumlah, id) => ({ id, jumlah }));
+    expect(toLabels(items).map(label => label.id)).toEqual([0, 0, 2, 3]);
+});
+
+test('the list goes from loading to plain records, and is forgotten afterwards', () => {
+    const stopListening = vi.fn();
+    onSnapshot.mockReturnValue(stopListening);
+    let value;
+    const unsubscribe = printSelection.subscribe(v => value = v);
+    expect(value.loading).toBe(true);
+
+    onSnapshot.mock.calls[0][1]({ docs: [{ id: 'x', data: () => ({ jumlah: 1 }) }] });
+    expect(value).toEqual({ loading: false, failed: false, items: [{ id: 'x', jumlah: 1 }] });
+
+    unsubscribe();
+    expect(stopListening).toHaveBeenCalled();
+    onSnapshot.mockReturnValue(stopListening);
+    expect(get(printSelection).items).toEqual([]);
+});
+
+test('a failed load stops loading and is reported', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    onSnapshot.mockReturnValue(() => {});
+    let value;
+    const unsubscribe = printSelection.subscribe(v => value = v);
+    onSnapshot.mock.calls[0][2](new Error('permission-denied'));
+    expect(value).toEqual({ loading: false, failed: true, items: [] });
+    unsubscribe();
+});
+
+test('a refused PDF request is an error', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 500 })));
+    await expect(downloadPdf()).rejects.toThrow('500');
+    expect(fetch.mock.calls[0][1].headers.Authorization).toBe('Bearer token');
+    vi.unstubAllGlobals();
+});

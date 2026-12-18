@@ -1,70 +1,56 @@
 <script>
-    import {addDoc, collection} from 'firebase/firestore'
-    import {db} from '../database/firebase'
+    import {onDestroy} from 'svelte'
+    import {addToPrintSelection} from '../database/printSelection'
     import {results, idToEdit} from '../store'
 
     export let handleSenderModal
 
-    let penerima = []
+    const penerima = $results.find(result => result.id === $idToEdit).data()
 
-    $results.map(result => {
-        if(result.id === $idToEdit) {
-            penerima = result.data()
-        }
-    })
-
-    let nama = '', hp = '', keterangan = ''
-
-    let pengirim = {
-        nama: '',
-        hp: '',
-        keterangan: ''
+    const PEMPEK_ZASKIA = {
+        nama: 'Pempek Zaskia',
+        hp: 'WA: +62 857-5872-1955',
+        keterangan: 'IG: @pempekzaskia'
     }
 
-    let jumlah = {
-        value: 1,
-        increment: () => jumlah.value++,
-        decrement: () => {
-            jumlah.value > 1 && jumlah.value--
-        }
-    }
-
-    let selected = 'Pempek Zaskia'
-    let options = [
+    const options = [
         'Pempek Zaskia',
         'Custom'
     ]
+    let selected = 'Pempek Zaskia'
 
-    $: if (selected === 'Pempek Zaskia') {
-        pengirim.nama = 'Pempek Zaskia'
-        pengirim.hp = 'WA: +62 857-5872-1955'
-        pengirim.keterangan = 'IG: @pempekzaskia'
-    } else {
-        pengirim.nama = nama
-        pengirim.hp = hp ? `HP. ${hp}` : ''
-        pengirim.keterangan = keterangan
+    let nama = '', hp = '', keterangan = ''
+    let jumlah = 1
+
+    let isSaving = false
+    let errorMessage = ''
+
+    // Closing the dialog does not stop a save that is still waiting for a connection.
+    let isOpen = true
+    onDestroy(() => isOpen = false)
+
+    const handleSubmit = async () => {
+        isSaving = true
+        errorMessage = ''
+        try {
+            await addToPrintSelection({
+                penerima,
+                pengirim: selected === 'Custom'
+                    ? {nama, hp: hp ? `HP. ${hp}` : '', keterangan}
+                    : PEMPEK_ZASKIA,
+                jumlah
+            })
+            if (isOpen) handleSenderModal()
+        } catch (error) {
+            console.error(error)
+            errorMessage = 'Gagal menyimpan. Coba lagi.'
+        }
+        isSaving = false
     }
-
-    const handlePrint = () => {
-        const key = new Date().getTime()
-        addDoc(collection(db, 'terpilih'), {
-            key: key,
-            jumlah: jumlah.value,
-            penerima,
-            pengirim
-        })
-        penerima = []
-        pengirim = {}
-        jumlah = 1
-        $idToEdit = ''
-        handleSenderModal()
-    }
-
-
 </script>
 
 <section on:click|self={handleSenderModal}>
-    <div class="card">
+    <form class="card" on:submit|preventDefault={handleSubmit}>
         <div class="input-wrapper">
             <h1>Penerima:</h1>
             <p><b>{penerima.nama}</b></p>
@@ -83,26 +69,29 @@
 
             {#if selected === 'Custom'}
             <input class='field' bind:value={nama} type="text" placeholder="Nama Pengirim" required>
-            <input class='field' bind:value={hp} type="text" placeholder="No. Hp Pengirim" required>
+            <input class='field' bind:value={hp} type="text" placeholder="No. Hp Pengirim (optional)">
             <input class='field field-bottom' bind:value={keterangan} type="text" placeholder="Keterangan (optional)">
             {/if}
 
             <h1>Jumlah alamat</h1>
             <div class="amount-wrapper">
-                <button on:click={jumlah.decrement}>
+                <button type="button" on:click={() => jumlah = Math.max(1, jumlah - 1)}>
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-minus"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                 </button>
-                <input type="number" bind:value={jumlah.value}>
-                <button on:click={jumlah.increment}>
+                <input type="number" min="1" step="1" required bind:value={jumlah}>
+                <button type="button" on:click={() => jumlah++}>
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-plus"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                 </button>
             </div>
+            {#if errorMessage}
+                <p role="alert">{errorMessage}</p>
+            {/if}
         </div>
         <div class="button-wrapper">
-            <button on:click={handleSenderModal} class="cancel">Batalkan</button>
-            <button on:click={handlePrint} class="done">Selesai</button>
+            <button type="button" on:click={handleSenderModal} class="cancel">{isSaving ? 'Tutup' : 'Batalkan'}</button>
+            <button disabled={isSaving} class="done">{isSaving ? 'Menyimpan...' : 'Selesai'}</button>
         </div>
-    </div>
+    </form>
 </section>
 
 <style>
