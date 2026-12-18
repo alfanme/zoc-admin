@@ -27,6 +27,8 @@ vi.mock('../database/printSelection', () => ({
         { id: 'p1', jumlah: 1, penerima: { nama: 'Budi' }, pengirim: { nama: 'Pempek Zaskia' } },
         { id: 'p2', jumlah: 3, penerima: { nama: 'Siti' }, pengirim: { nama: 'Pempek Zaskia' } },
     ]),
+    isFor: (item, customer) => item.penerima.nama === customer.nama,
+    toLabels: (items) => items.flatMap(item => Array(item.jumlah).fill(item)),
     addToPrintSelection: vi.fn(),
     removeFromPrintSelection: vi.fn(),
     downloadPdf: vi.fn(),
@@ -53,6 +55,7 @@ test.each(lists)('%s: deletes the chosen record only after confirming', async (_
     button().click();
     flushSync();
     expect(dialog().textContent).toContain('Siti');
+    expect(dialog().textContent.includes('3 label tetap tercetak')).toBe(remove === deleteAddress);
     expect(remove).not.toHaveBeenCalled();
 
     dialog().querySelector('.save').click();
