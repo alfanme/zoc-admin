@@ -16,14 +16,6 @@
     onSave={onDelete}
     {onClose}
 >
-    <h1>{title}</h1>
-    <div>
-        <slot />
-    </div>
+    <h2>{title}</h2>
+    <slot />
 </FormDialog>
-
-<style>
-    div :global(.note) {
-        margin-top: 16px;
-    }
-</style>

@@ -1,4 +1,5 @@
 <script>
+    import Customer from './Customer.svelte'
     import Icon from './Icon.svelte'
 
     export let penerima
@@ -8,11 +9,7 @@
 </script>
 
 <div class='card'>
-    <div class="text-wrapper">
-        <p class='nama'>{penerima.nama}</p>
-        <p>Hp. {penerima.hp}</p>
-        <p>{penerima.alamat}</p>
-    </div>
+    <Customer nama={penerima.nama} hp={penerima.hp} alamat={penerima.alamat} short />
 
     <div class='buttons-wrapper'>
         <button on:click={handleDelete} class='button soft-danger delete' aria-label='Hapus {penerima.nama}'>
@@ -39,21 +36,6 @@
         gap: 16px;
         background: #fff;
         box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
-    }
-
-    p {
-        display: -webkit-box;
-        -webkit-line-clamp: 4;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        overflow-wrap: anywhere;
-        color: var(--muted);
-    }
-
-    .nama {
-        color: var(--ink);
-        font-size: 1rem;
-        font-weight: 600;
     }
 
     .buttons-wrapper {

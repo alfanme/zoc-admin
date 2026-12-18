@@ -1,5 +1,6 @@
 <script>
     import {onDestroy} from 'svelte'
+    import Notice from './Notice.svelte'
     import {showToast} from './Toasts.svelte'
 
     export let submitLabel
@@ -73,9 +74,9 @@
         <div class="input-wrapper">
             <slot />
             {#if failed}
-                <p role="alert">{errorMessage}</p>
+                <Notice kind="stop" title={errorMessage} alert />
             {:else if warned}
-                <p role="alert">Isian belum disimpan. Pilih Batalkan untuk menutup.</p>
+                <Notice kind="stop" title="Isian belum disimpan." alert>Pilih Batalkan untuk menutup.</Notice>
             {/if}
         </div>
         <div class="button-wrapper">

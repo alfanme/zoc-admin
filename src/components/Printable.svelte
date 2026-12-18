@@ -2,6 +2,7 @@
     import {pop} from 'svelte-spa-router'
     import CardPrintable from './CardPrintable.svelte'
     import Loading from './Loading.svelte'
+    import Notice from './Notice.svelte'
     import Offline from './Offline.svelte'
     import {printSelection, toLabels} from '../database/printSelection'
     import Icon from './Icon.svelte'
@@ -24,7 +25,7 @@
     {:else if $printSelection.offline}
         <Offline />
     {:else if $printSelection.failed}
-        <p>Gagal memuat daftar print. Muat ulang halaman ini.</p>
+        <Notice kind="stop" title="Gagal memuat daftar print" alert>Muat ulang halaman ini.</Notice>
     {:else}
         {#each toLabels($printSelection.items) as label}
             <CardPrintable data={label} {tintColor} />

@@ -1,5 +1,6 @@
 <script>
     import {logIn, loginErrorMessage} from '../database/session'
+    import Notice from './Notice.svelte'
     import Icon from './Icon.svelte'
 
     let email
@@ -21,7 +22,7 @@
     }
 </script>
 
-<div>
+<div class="page">
     <form on:submit|preventDefault={handleLogin}>
         <h1>ZOC Admin</h1>
         <label for="email">Email</label>
@@ -36,13 +37,13 @@
             {/if}
         </button>
         {#if loginFailedMessage}
-            <p role="alert">{loginFailedMessage}</p>
+            <div class="error"><Notice kind="stop" title={loginFailedMessage} alert /></div>
         {/if}
     </form>
 </div>
 
 <style>
-    div {
+    .page {
         min-height: 100%;
         padding: 32px;
         display: flex;
@@ -69,9 +70,7 @@
         margin-bottom: 16px;
     }
 
-    p {
+    .error {
         margin-top: 16px;
-        color: var(--red-hover);
-        text-align: center;
     }
 </style>

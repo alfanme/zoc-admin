@@ -1,5 +1,6 @@
 <script>
     import {addToPrintSelection} from '../database/printSelection'
+    import Customer from './Customer.svelte'
     import FormDialog from './FormDialog.svelte'
     import Icon from './Icon.svelte'
 
@@ -31,12 +32,8 @@
 </script>
 
 <FormDialog submitLabel="Tambah" successMessage="{address.nama} masuk daftar print" onSave={handleSave} {onClose}>
-    <h1>Tambah ke daftar print</h1>
-    <div>
-        <p><b>{address.nama}</b></p>
-        <p>Hp. {address.hp}</p>
-        <p>{address.alamat}</p>
-    </div>
+    <h2>Tambah ke daftar print</h2>
+    <Customer nama={address.nama} hp={address.hp} alamat={address.alamat} boxed />
 
     <h2>Pengirim</h2>
     <div class="radio-wrapper">
