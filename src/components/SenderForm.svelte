@@ -1,6 +1,7 @@
 <script>
     import {addToPrintSelection} from '../database/printSelection'
     import FormDialog from './FormDialog.svelte'
+    import Icon from './Icon.svelte'
 
     export let address
     export let onClose
@@ -56,11 +57,11 @@
     <h2>Jumlah label</h2>
     <div class="amount-wrapper">
         <button type="button" on:click={() => jumlah = Math.max(1, jumlah - 1)} class="button" aria-label="Kurangi">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-minus"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <Icon name="minus" />
         </button>
         <input class="field" aria-label="Jumlah label" type="number" min="1" step="1" required bind:value={jumlah}>
         <button type="button" on:click={() => jumlah++} class="button" aria-label="Tambah jumlah">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-plus"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <Icon name="plus" />
         </button>
     </div>
 </FormDialog>

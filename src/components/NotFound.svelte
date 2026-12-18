@@ -1,11 +1,12 @@
 <script>
     import {link} from 'svelte-spa-router'
     import {isLogged} from '../database/session'
+    import Icon from './Icon.svelte'
 </script>
 
 <div>
     <h1>Halaman tidak ditemukan</h1>
-    <a class="button" href={$isLogged ? '/alamat' : '/login'} use:link>Kembali</a>
+    <a class="button" href={$isLogged ? '/alamat' : '/login'} use:link><Icon name="arrow-left" />Kembali</a>
 </div>
 
 <style>

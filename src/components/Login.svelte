@@ -1,5 +1,6 @@
 <script>
     import {logIn, loginErrorMessage} from '../database/session'
+    import Icon from './Icon.svelte'
 
     let email
     let password
@@ -27,7 +28,13 @@
         <input class="field" id="email" bind:value={email} type="email" autocomplete="username" required>
         <label for="password">Kata sandi</label>
         <input class="field" id="password" bind:value={password} type="password" autocomplete="current-password" required>
-        <button class="button primary" class:busy={isLoggingIn} disabled={isLoggingIn}>{isLoggingIn ? 'Masuk...' : 'Masuk'}</button>
+        <button class="button primary" class:busy={isLoggingIn} disabled={isLoggingIn}>
+            {#if isLoggingIn}
+                <span class="spinner"></span>Masuk...
+            {:else}
+                <Icon name="log-in" />Masuk
+            {/if}
+        </button>
         {#if loginFailedMessage}
             <p role="alert">{loginFailedMessage}</p>
         {/if}
