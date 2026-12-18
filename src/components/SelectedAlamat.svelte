@@ -16,13 +16,13 @@
 {:else if $printSelection.offline}
     <Offline />
 {:else if $printSelection.failed}
-    <p>Gagal memuat daftar print. Muat ulang halaman ini.</p>
+    <p class="empty" role="alert">Gagal memuat daftar print. Muat ulang halaman ini.</p>
 {:else if $printSelection.items.length}
     {#each $printSelection.items as item (item.id)}
         <CardSelectedAlamat data={item} handleDelete={() => itemToDelete = item} />
     {/each}
 {:else}
-    <p>Daftar print masih kosong.</p>
+    <p class="empty">Daftar print masih kosong.</p>
 {/if}
 
 {#if itemToDelete}
@@ -43,6 +43,12 @@
     div {
         display: flex;
         justify-content: center;
-        margin: 25px 0;
+        padding: 40px 20px;
+    }
+
+    .empty {
+        padding: 40px 20px;
+        color: var(--muted);
+        text-align: center;
     }
 </style>

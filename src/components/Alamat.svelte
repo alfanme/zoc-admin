@@ -58,12 +58,12 @@
     <main>
         <div class='alamat-header'>
             <h1>Pelanggan</h1>
-            <button on:click={() => dialog = {type: 'add'}}>Pelanggan baru</button>
+            <button class="button" on:click={() => dialog = {type: 'add'}}>Pelanggan baru</button>
         </div>
         <div class='search-container'>
-            <input bind:value={search} type="text" placeholder='Cari nama pelanggan' aria-label='Cari pelanggan'>
+            <input class="field" bind:value={search} type="text" placeholder='Cari nama pelanggan' aria-label='Cari pelanggan'>
             {#if search.length}
-            <button on:click={handleResetSearch} class='reset-button'><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+            <button on:click={handleResetSearch} class='button' aria-label='Hapus pencarian'><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
             {/if}
         </div>
         {#if $addressBook.loading}
@@ -96,8 +96,8 @@
         <div class='alamat-header'>
             <h1>Daftar print</h1>
             <div class='button-group'>
-                <button on:click={handlePrint}>Kertas A4</button>
-                <button on:click={handleDownload} disabled={isDownloading}>
+                <button class="button primary" on:click={handlePrint}>Kertas A4</button>
+                <button class="button primary" class:busy={isDownloading} on:click={handleDownload} disabled={isDownloading}>
                     {isDownloading ? 'Membuat PDF...' : 'Label 76 mm'}
                 </button>
             </div>
@@ -129,135 +129,57 @@
 
 <style>
     section {
-        width: 100%;
-        padding: 25px;
+        padding: 24px;
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 20rem;
-        column-gap: 2rem;
+        grid-template-columns: minmax(0, 1fr) 22.5rem;
+        gap: 24px;
+        align-items: start;
+    }
+
+    .alamat-header {
+        margin-bottom: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .button-group,
+    .search-container {
+        display: flex;
+        gap: 8px;
+    }
+
+    .loading-container {
+        padding: 40px 20px;
+        display: flex;
+        justify-content: center;
+    }
+
+    .alamat-wrapper {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(21.25rem, 100%), 1fr));
+        gap: 16px;
+    }
+
+    .found {
+        margin: 12px 0;
+        color: var(--muted);
+        font-size: 0.875rem;
+    }
+
+    .no-data {
+        padding: 40px 20px;
+        color: var(--muted);
+        text-align: center;
     }
 
     @media screen and (max-width: 680px) {
         section {
+            padding: 16px;
             display: flex;
             flex-direction: column-reverse;
+            align-items: stretch;
         }
-    }
-
-    main {
-        width: 100%;
-    }
-
-    @media screen and (max-width: 680px) {
-        main {
-            padding-top: 50px;
-        }
-    }
-
-    aside {
-        width: 100%;
-    }
-
-    @media screen and (max-width: 680px) {
-        aside {
-            padding-left: 0;
-            padding-bottom: 25px;
-            border-left: none;
-            border-bottom: 1px solid #eee;
-        }
-    }
-
-    .alamat-header {
-        width: 100%;
-        margin-bottom: 20px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-
-    button {
-        padding: 10px;
-        background: none;
-        margin: 0;
-        border: none;
-        border-radius: 5px;
-        outline: none;
-        color: #4088FF;
-        cursor: pointer;
-        transition: all 0.3s ease;
-    }
-
-    button:hover {
-        background: #eaf4ff;
-    }
-
-    .button-group {
-        display: flex;
-        align-items: center;
-        gap: 0.25rem;
-    }
-
-    .loading-container {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        margin: 25px 0;
-    }
-
-    .alamat-wrapper {
-        margin-top: 10px;
-        width: 100%;
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 20px;
-    }
-
-    @media screen and (max-width: 680px) {
-        .alamat-wrapper {
-            display: flex;
-            flex-direction: column;
-        }
-    }
-
-    .search-container {
-        display: flex;
-        gap: 1rem;
-    }
-
-    .reset-button {
-        width: 4rem;
-    }
-
-    input {
-        width: 100%;
-        border: 1px solid #ccc;
-        outline: none;
-        border-radius: 10px;
-        padding: 15px;
-        margin: 0;
-    }
-
-    @media screen and (max-width: 680px) {
-        input {
-            padding: 15px;
-            font-size: 16px;
-        }
-    }
-
-    input:hover {
-        border: 1px solid #eee;
-    }
-
-    input:focus {
-        box-shadow: 0 0 0 3px #4088FF;
-    }
-
-    .no-data {
-        margin-top: 25px;
-        margin-left: 30px;
-    }
-
-    .found {
-        margin: 25px 0;
-        color: #333;
     }
 </style>

@@ -5,30 +5,18 @@
 
 <div>
     <h1>Halaman tidak ditemukan</h1>
-    <a href={$isLogged ? '/alamat' : '/login'} use:link>Kembali</a>
+    <a class="button" href={$isLogged ? '/alamat' : '/login'} use:link>Kembali</a>
 </div>
 
 <style>
     div {
-        width: 100%;
-        height: 100vh;
-        text-align: center;
+        min-height: 100%;
+        padding: 32px;
         display: flex;
         flex-direction: column;
         justify-content: center;
         align-items: center;
+        gap: 16px;
+        text-align: center;
     }
-
-    h1 {
-        margin-bottom: 50px;
-        font-size: 30px;
-    }
-
-    a {
-        color: blue;
-    }
-
-    a:hover {
-        text-decoration: underline;
-    } 
 </style>

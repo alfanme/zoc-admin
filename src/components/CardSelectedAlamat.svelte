@@ -4,7 +4,7 @@
 </script>
 
 <div class="card">
-    <button on:click={handleDelete}>
+    <button class="button soft-danger" aria-label="Hapus {data.penerima.nama} dari daftar print" on:click={handleDelete}>
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-x"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
     </button>
     <div class="text-wrapper">
@@ -12,83 +12,34 @@
         <p>Pengirim: {data.pengirim.nama}</p>
     </div>
     <div>
-        <h3>{data.jumlah}</h3>
+        <p class='jumlah'>{data.jumlah}</p>
     </div>
 </div>
 
 <style>
-    @keyframes popin {
-        0% {
-            transform: scale(0.75);
-        }
-        50% {
-            transform: scale(1.025);
-        }
-        100% {
-            transform: scale(1);
-        }
-    }
-
     .card {
-        animation: popin 1s ease;
-        padding-right: 30px;
-        margin-bottom: 15px;
-        width: 100%;
-        height: 75px;
-        background: #fff;
-        border: 1px solid #eee;
-        border-radius: 10px;
-        
+        margin-bottom: 16px;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
         display: flex;
-        justify-content: space-between;
         align-items: center;
-
-        transition: all 0.3s ease;
-    }
-
-    .card:hover {
-        border: 1px solid #ccc;
-        transform: scale(1.025);
-    }
-
-    button {
-        width: 75px;
-        height: 100%;
-        background: #eee;
-        border: none;
-        outline: none;
-        margin: 0;
-        border-radius: 10px 0 0 10px;
-
-        display: grid;
-        place-items: center;
-
-        cursor: pointer;
-
-        transition: all 0.3s ease;
-    }
-
-    button:hover, button:active {
-        color: #fff;
-        background: red;
-    }
-
-    p {
-        font-size: 13px;
-        line-height: 1.5;
-    }
-
-    .penerima {
-        font-size: 15px;
-        font-weight: bold;
+        gap: 12px;
+        background: #fff;
+        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
     }
 
     .text-wrapper {
-        margin: 0 16px;
-        width: calc(100% - 105px);
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        color: var(--muted);
     }
 
-    h3 {
-        color: #4088FF;
+    .penerima,
+    .jumlah {
+        color: var(--ink);
+        font-size: 1rem;
+        font-weight: 600;
     }
 </style>

@@ -24,6 +24,9 @@
         padding: 20px;
         background: #fff;
         border: 1px solid var(--tint-color);
+        /* The blank line between the two parts keeps its height on paper. */
+        font-size: 16px;
+        line-height: normal;
     }
 
     p {

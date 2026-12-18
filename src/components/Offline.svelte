@@ -7,8 +7,13 @@
 <style>
     div {
         padding: 40px 20px;
+        color: var(--muted);
         text-align: center;
-        line-height: 1.5;
+    }
+
+    b {
+        color: var(--ink);
+        font-weight: 600;
     }
 
     .then {
