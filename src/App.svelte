@@ -5,6 +5,7 @@
 	import Alamat from './components/Alamat.svelte'
 	import Printable from './components/Printable.svelte'
 	import NotFound from './components/NotFound.svelte'
+	import KeepLoaded from './components/KeepLoaded.svelte'
 	import LoadingPage from './components/LoadingPage.svelte'
 	import Toasts from './components/Toasts.svelte'
 	import {isLogged, redirectFor} from './database/session'
@@ -46,6 +47,9 @@
 		<LoadingPage />
 	{:else}
 		<Router {routes} />
+	{/if}
+	{#if $isLogged}
+		<KeepLoaded />
 	{/if}
 </div>
 
