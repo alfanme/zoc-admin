@@ -2,6 +2,7 @@ import {onRequest} from "firebase-functions/v2/https";
 import * as logger from "firebase-functions/logger";
 import * as PDFDocument from "pdfkit";
 import {admin} from "./firebase";
+import {isLoggedIn} from "./requireLogin";
 
 interface Content {
     recipientName: string;
@@ -33,6 +34,17 @@ export const generatePdf = onRequest({
     "Access-Control-Allow-Headers",
     "Origin, X-Requested-With, Content-Type, Accept, Authorization"
   );
+
+  // Browsers send this check, without the login, before the real request.
+  if (request.method === "OPTIONS") {
+    response.status(204).send("");
+    return;
+  }
+
+  if (!await isLoggedIn(request)) {
+    response.status(401).send("Login required");
+    return;
+  }
 
   try {
     const firestore = admin.firestore();
@@ -140,6 +152,7 @@ export const generatePdf = onRequest({
     await finished;
 
     response.setHeader("Content-Type", "application/pdf");
+    response.setHeader("Cache-Control", "no-store");
     response.setHeader(
       "Content-Disposition",
       `attachment; filename=${fileName}`
