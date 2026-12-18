@@ -24,7 +24,8 @@
 				(detail) => (!$isLogged)
 			]
 		}),
-		'/alamat': wrap({
+		// The print list is part of the same page, so going back keeps the search and scroll position.
+		'/alamat/:panel?': wrap({
 			component: Alamat,
 			conditions: [
 				(detail) => ($isLogged)
@@ -59,5 +60,7 @@
 	div {
 		width: 100%;
 		height: 100vh;
+		/* Without the part that a phone's address bar covers. */
+		height: 100dvh;
 	}
 </style>

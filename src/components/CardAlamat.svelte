@@ -12,7 +12,7 @@
 <div class='card'>
     <Customer nama={penerima.nama} hp={penerima.hp} alamat={penerima.alamat} short />
 
-    <div class='buttons-wrapper'>
+    <div class='buttons-wrapper pair'>
         <button on:click={handleEdit} class='button edit' aria-label='Ubah {penerima.nama}'>
             <Icon name="square-pen" />Ubah
         </button>
@@ -42,9 +42,6 @@
 
     .buttons-wrapper {
         margin-top: auto;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
     }
 
     .print {

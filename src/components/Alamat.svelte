@@ -1,7 +1,7 @@
 <script>
     import {push} from 'svelte-spa-router'
     import {addressBook, deleteAddress, searchAddresses} from '../database/addressBook'
-    import {downloadPdf, isFor, printSelection, toLabels} from '../database/printSelection'
+    import {isFor, printSelection, toLabels} from '../database/printSelection'
     import Customer from './Customer.svelte'
     import Notice from './Notice.svelte'
     import Navbar from './Navbar.svelte'
@@ -12,9 +12,11 @@
     import SenderList from './SenderList.svelte'
     import SelectedAlamat from './SelectedAlamat.svelte'
     import Loading from './Loading.svelte'
-    import {clearToasts, showToast} from './Toasts.svelte'
     import Offline from './Offline.svelte'
     import Icon from './Icon.svelte'
+
+    // From the router: 'daftar' opens the print list on screens too small to show it beside the customers.
+    export let params = undefined
 
     let search = ''
 
@@ -26,83 +28,60 @@
     $: countLabels = (address) =>
         toLabels($printSelection.items.filter(item => isFor(item, address))).length
 
+    $: labelCount = toLabels($printSelection.items).length
+
     const closeDialog = () => {
         dialog = null
     }
-
-    const handlePrint = () => {
-        push('/print')
-    }
-
-    let isDownloading = false
-
-    const handleDownload = async () => {
-        isDownloading = true
-        clearToasts()
-
-        try {
-            await downloadPdf()
-            showToast('success', 'PDF label siap')
-        } catch (error) {
-            console.error(error)
-            showToast('error', 'PDF gagal dibuat. Periksa internet, lalu coba lagi.')
-        }
-
-        isDownloading = false
-    }
 </script>
 
-<Navbar />
-<section>
-    <main>
-        <div class='alamat-header'>
-            <h1>Pelanggan</h1>
-            <button class="button" on:click={() => dialog = {type: 'add'}}><Icon name="user-plus" />Pelanggan baru</button>
-        </div>
-        <input class="field" bind:value={search} type="search" placeholder="Cari nama, HP, atau alamat" aria-label="Cari pelanggan">
-        {#if $addressBook.loading}
-            <div class='loading-container'>
-                <Loading />
+<div class="page">
+    <Navbar />
+    <section>
+        <main>
+            <div class="find">
+                <input class="field" bind:value={search} type="search" placeholder="Cari nama, HP, atau alamat" aria-label="Cari pelanggan">
+                <button class="button new" on:click={() => dialog = {type: 'add'}}><Icon name="user-plus" />Pelanggan baru</button>
             </div>
-        {:else if $addressBook.offline}
-            <Offline />
-        {:else if $addressBook.failed}
-            <Notice kind="stop" title="Gagal memuat pelanggan" alert>Muat ulang halaman ini.</Notice>
-        {:else}
-            <p class='found'>{search ? `${filtered.length} dari ` : ''}{$addressBook.items.length} pelanggan</p>
-            <div class='alamat-wrapper'>
-                {#if filtered.length}
-                    {#each filtered as address (address.id)}
-                        <CardAlamat
-                            penerima={address}
-                            jumlah={countLabels(address)}
-                            handleEdit={() => dialog = {type: 'edit', address}}
-                            handleSelect={() => dialog = {type: countLabels(address) ? 'senders' : 'select', address}}
-                        />
-                    {/each}
+            <div class="scroll">
+                {#if $addressBook.loading}
+                    <div class='loading-container'>
+                        <Loading />
+                    </div>
+                {:else if $addressBook.offline}
+                    <Offline />
+                {:else if $addressBook.failed}
+                    <Notice kind="stop" title="Gagal memuat pelanggan" alert>Muat ulang halaman ini.</Notice>
                 {:else}
-                    <p class='no-data'>{search ? `"${search.trim()}" tidak ditemukan.` : 'Belum ada pelanggan.'}</p>
+                    <p class='found'>{search ? `${filtered.length} dari ` : ''}{$addressBook.items.length} pelanggan</p>
+                    <div class='alamat-wrapper'>
+                        {#if filtered.length}
+                            {#each filtered as address (address.id)}
+                                <CardAlamat
+                                    penerima={address}
+                                    jumlah={countLabels(address)}
+                                    handleEdit={() => dialog = {type: 'edit', address}}
+                                    handleSelect={() => dialog = {type: countLabels(address) ? 'senders' : 'select', address}}
+                                />
+                            {/each}
+                        {:else}
+                            <p class='no-data'>{search ? `"${search.trim()}" tidak ditemukan.` : 'Belum ada pelanggan.'}</p>
+                        {/if}
+                    </div>
                 {/if}
             </div>
-        {/if}
-    </main>
-    <aside>
-        <div class='alamat-header'>
-            <h1>Daftar print</h1>
-            <div class='button-group'>
-                <button class="button primary" on:click={handlePrint}><Icon name="printer" />Kertas A4</button>
-                <button class="button primary" class:busy={isDownloading} on:click={handleDownload} disabled={isDownloading}>
-                    {#if isDownloading}
-                        <span class="spinner"></span>Membuat PDF...
-                    {:else}
-                        <Icon name="label-printer" />Label 76 mm
-                    {/if}
-                </button>
-            </div>
-        </div>
-        <SelectedAlamat />
-    </aside>
-</section>
+        </main>
+        <aside class:open={params?.panel}>
+            <SelectedAlamat />
+        </aside>
+    </section>
+    <div class="dock pair">
+        <button class="button" on:click={() => dialog = {type: 'add'}}><Icon name="user-plus" />Pelanggan baru</button>
+        <button class="button primary" aria-label="Lihat daftar print, {labelCount} label" on:click={() => push('/alamat/daftar')}>
+            <Icon name="list" />Daftar print <span class="badge">{labelCount}</span>
+        </button>
+    </div>
+</div>
 
 {#if dialog?.type === 'select'}
     <SenderForm address={dialog.address} onClose={closeDialog} />
@@ -133,34 +112,58 @@
 {/if}
 
 <style>
-    section {
-        padding: 24px;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 22.5rem;
-        gap: 24px;
-        align-items: start;
-    }
-
-    .alamat-header {
-        margin-bottom: 16px;
+    .page {
+        height: 100%;
         display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 10px;
+        flex-direction: column;
     }
 
-    aside .button-group {
-        width: 100%;
-    }
-
-    aside .button {
+    section {
         flex: 1;
+        min-height: 0;
+        display: flex;
     }
 
-    .button-group {
+    main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .find {
+        padding: 16px 16px 10px;
         display: flex;
         gap: 8px;
+    }
+
+    .scroll {
+        flex: 1;
+        padding: 0 16px 20px;
+        overflow-y: auto;
+    }
+
+    .dock {
+        padding: 10px 16px;
+        border-top: 1px solid var(--line);
+        background: #fff;
+    }
+
+    .dock .button {
+        min-height: 50px;
+        padding: 0 6px;
+    }
+
+    .new {
+        flex: none;
+        display: none;
+        padding: 0 16px;
+    }
+
+    aside {
+        width: 22.5rem;
+        border-left: 1px solid var(--line);
+        background: #fff;
     }
 
     .loading-container {
@@ -176,23 +179,68 @@
     }
 
     .found {
-        margin: 12px 0;
+        margin-bottom: 12px;
         color: var(--muted);
         font-size: 0.875rem;
     }
 
     .no-data {
         padding: 40px 20px;
+        grid-column: 1 / -1;
         color: var(--muted);
         text-align: center;
+        overflow-wrap: anywhere;
     }
 
-    @media screen and (max-width: 680px) {
-        section {
-            padding: 16px;
-            display: flex;
-            flex-direction: column-reverse;
-            align-items: stretch;
+    @media (min-width: 41.25rem) {
+        .find,
+        .dock {
+            padding-left: 24px;
+            padding-right: 24px;
+        }
+
+        .scroll {
+            padding: 0 24px 24px;
+        }
+    }
+
+    /* Phones and tablets: the print list is a page of its own. */
+    @media (max-width: 68.99rem) {
+        aside {
+            display: none;
+        }
+
+        .open {
+            position: fixed;
+            inset: 0;
+            width: auto;
+            border: none;
+            display: block;
+        }
+
+        /* Keeps its scroll position, but out of reach of the keyboard and screen readers. */
+        .page:has(.open) > :global(:not(section)),
+        .page:has(.open) main {
+            visibility: hidden;
+        }
+    }
+
+    /* Computers: wide enough for two columns of cards beside the print list. */
+    @media (min-width: 69rem) {
+        .dock {
+            display: none;
+        }
+
+        .new {
+            display: inline-flex;
+        }
+
+        /* The same white bar as under the phone's buttons, so the grey button stands out. */
+        .find {
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--line);
+            background: #fff;
         }
     }
 </style>

@@ -67,6 +67,12 @@
         align-items: center;
     }
 
+    @media (max-width: 17rem) {
+        .centered {
+            flex-wrap: wrap;
+        }
+    }
+
     .nama {
         min-width: 0;
         font-size: 1rem;

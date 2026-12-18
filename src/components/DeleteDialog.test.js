@@ -32,7 +32,7 @@ vi.mock('../database/printSelection', () => ({
     addToPrintSelection: vi.fn(),
     removeFromPrintSelection: vi.fn(),
     clearPrintSelection: vi.fn(),
-    countCustomers: vi.fn(),
+    countCustomers: (items) => items.length,
     downloadPdf: vi.fn(),
 }));
 
