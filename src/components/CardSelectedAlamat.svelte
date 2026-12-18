@@ -1,16 +1,14 @@
 <script>
     import Customer from './Customer.svelte'
-    import Icon from './Icon.svelte'
+    import PrintItemButtons from './PrintItemButtons.svelte'
 
     export let data
-    export let handleDelete
+    export let onOpen
 </script>
 
 <div class="card">
     <Customer {...data.penerima} pengirim={data.pengirim.nama} jumlah={data.jumlah} short />
-    <button class="button soft-danger" aria-label="Hapus {data.penerima.nama}, pengirim {data.pengirim.nama}, dari daftar print" on:click={handleDelete}>
-        <Icon name="trash-2" />Hapus
-    </button>
+    <PrintItemButtons item={data} {onOpen} />
 </div>
 
 <style>

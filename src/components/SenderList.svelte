@@ -3,6 +3,7 @@
     import Customer from './Customer.svelte'
     import FormDialog from './FormDialog.svelte'
     import Icon from './Icon.svelte'
+    import PrintItemButtons from './PrintItemButtons.svelte'
     import PrintItemDialog from './PrintItemDialog.svelte'
     import SenderForm from './SenderForm.svelte'
 
@@ -12,7 +13,7 @@
 
     $: items = $printSelection.items.filter(item => isFor(item, address))
 
-    // What is open instead of this list: 'add', or 'delete' with an item.
+    // What is open instead of this list: 'add', or 'edit' or 'delete' with an item.
     let dialog = null
     const closeDialog = () => dialog = null
 
@@ -22,7 +23,7 @@
 {#if dialog?.type === 'add'}
     <SenderForm {address} title="Tambah pengirim" isCustom onClose={closeDialog} />
 {:else if dialog}
-    <PrintItemDialog item={dialog.item} onClose={closeDialog} />
+    <PrintItemDialog type={dialog.type} item={dialog.item} onClose={closeDialog} />
 {:else}
     <FormDialog {onClose}>
         <h2>Di daftar print</h2>
@@ -35,9 +36,7 @@
                         <p class="nama"><Icon name="store" />{item.pengirim.nama}</p>
                         <span>{item.jumlah} label</span>
                     </div>
-                    <button type="button" class="button soft-danger" aria-label="Hapus pengirim {item.pengirim.nama} dari daftar print" on:click={() => dialog = {type: 'delete', item}}>
-                        <Icon name="trash-2" />Hapus
-                    </button>
+                    <PrintItemButtons {item} onOpen={(type) => dialog = {type, item}} />
                 </div>
             {/each}
         </div>
