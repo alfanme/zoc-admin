@@ -19,6 +19,12 @@
     export let params = undefined
 
     let search = ''
+    let searchInput
+
+    const clearSearch = () => {
+        search = ''
+        searchInput.focus()
+    }
 
     $: filtered = searchAddresses($addressBook.items, search)
 
@@ -40,7 +46,12 @@
     <section>
         <main>
             <div class="find">
-                <input class="field" bind:value={search} type="search" placeholder="Cari nama, HP, atau alamat" aria-label="Cari pelanggan">
+                <div class="search">
+                    <input class="field" bind:this={searchInput} bind:value={search} type="search" placeholder="Cari nama, HP, atau alamat" aria-label="Cari pelanggan">
+                    {#if search}
+                        <button class="button plain clear" aria-label="Hapus pencarian" on:click={clearSearch}><Icon name="x" /></button>
+                    {/if}
+                </div>
                 <button class="button new" on:click={() => dialog = {type: 'add'}}><Icon name="user-plus" />Pelanggan baru</button>
             </div>
             <div class="scroll">
@@ -135,6 +146,28 @@
         padding: 16px 16px 10px;
         display: flex;
         gap: 8px;
+    }
+
+    .search {
+        flex: 1;
+        min-width: 0;
+        position: relative;
+    }
+
+    .search input {
+        padding-right: 56px;
+    }
+
+    /* The browser's own clear button is too small to tap. */
+    .search input::-webkit-search-cancel-button {
+        display: none;
+    }
+
+    .clear {
+        position: absolute;
+        inset: 1px 1px 1px auto;
+        width: 48px;
+        padding: 0;
     }
 
     .scroll {
