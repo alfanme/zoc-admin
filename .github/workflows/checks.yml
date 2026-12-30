@@ -13,19 +13,25 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          cache: true
+          cache_dependency_path: pnpm-lock.yaml
+
       - name: Set up Node
         uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
 
       - name: Install dependencies
-        run: yarn install --frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Build site
-        run: yarn build
+        run: pnpm run build
 
       - name: Test site
-        run: yarn test
+        run: pnpm test
 
   functions:
     name: Check functions
@@ -40,16 +46,23 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          package_json_file: functions/package.json
+          cache: true
+          cache_dependency_path: functions/pnpm-lock.yaml
+
       - name: Set up Node
         uses: actions/setup-node@v7
         with:
           node-version-file: functions/.nvmrc
 
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Build functions
-        run: npm run build
+        run: pnpm run build
 
       - name: Lint functions
-        run: npm run lint
+        run: pnpm run lint
