@@ -1,13 +1,17 @@
-import { onAuthStateChanged } from 'firebase/auth';
-import { expect, test, vi } from 'vitest';
-import { isLogged, loginErrorMessage, redirectFor } from './session';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
+import { beforeEach, expect, test, vi } from 'vitest';
+import { clearAddressCache } from './addressCache';
+import { isLogged, loginErrorMessage, logOut, redirectFor } from './session';
 
 vi.mock('./firebase', () => ({ auth: {} }));
+vi.mock('./addressCache', () => ({ clearAddressCache: vi.fn() }));
 vi.mock('firebase/auth', () => ({
     onAuthStateChanged: vi.fn(() => () => {}),
     signInWithEmailAndPassword: vi.fn(),
     signOut: vi.fn(),
 }));
+
+beforeEach(() => vi.clearAllMocks());
 
 test('login state is unknown until Firebase answers, then follows it', () => {
     const seen = [];
@@ -37,4 +41,17 @@ test.each([
     ['auth/something-new', 'Gagal masuk. Coba lagi.'],
 ])('the login error %s is explained as "%s"', (code, message) => {
     expect(loginErrorMessage({ code })).toBe(message);
+});
+
+test('logging out clears the address cache after signOut resolves', async () => {
+    signOut.mockResolvedValueOnce();
+    await logOut();
+    expect(signOut).toHaveBeenCalledOnce();
+    expect(clearAddressCache).toHaveBeenCalledOnce();
+});
+
+test('a failed logout keeps the address cache', async () => {
+    signOut.mockRejectedValueOnce(new Error('auth/network-request-failed'));
+    await expect(logOut()).rejects.toThrow('auth/network-request-failed');
+    expect(clearAddressCache).not.toHaveBeenCalled();
 });

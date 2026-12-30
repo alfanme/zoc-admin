@@ -1,8 +1,16 @@
 <script>
     import {onMount} from 'svelte'
     import {addressBook} from '../database/addressBook'
+    import {printSelection} from '../database/printSelection'
 
-    // Firestore bills every address again each time the list is reopened, so it stays
+    // Firestore bills every document again each time a list is reopened, so both stay
     // open while this is mounted instead of closing with each page.
-    onMount(() => addressBook.subscribe(() => {}))
+    onMount(() => {
+        const stopAddressBook = addressBook.subscribe(() => {})
+        const stopPrintSelection = printSelection.subscribe(() => {})
+        return () => {
+            stopAddressBook()
+            stopPrintSelection()
+        }
+    })
 </script>
