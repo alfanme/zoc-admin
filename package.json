@@ -1,6 +1,7 @@
 {
     "name": "svelte-app",
     "version": "1.0.0",
+    "packageManager": "pnpm@12.31.0",
     "scripts": {
         "build": "vite build",
         "dev": "vite",
