@@ -144,7 +144,7 @@
                             {#each visible as address (address.id)}
                                 <CardAlamat
                                     penerima={address}
-                                    jumlah={countLabels(address)}
+                                    jumlah={$printSelection.loading ? null : countLabels(address)}
                                     handleEdit={() => dialog = {type: 'edit', address}}
                                     handleSelect={() => dialog = {type: countLabels(address) ? 'senders' : 'select', address}}
                                 />

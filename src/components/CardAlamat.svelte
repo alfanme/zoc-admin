@@ -3,7 +3,7 @@
     import Icon from './Icon.svelte'
 
     export let penerima
-    // The number of labels of this customer in the print list.
+    // The number of labels of this customer in the print list, or null while still loading.
     export let jumlah
     export let handleEdit
     export let handleSelect
@@ -16,7 +16,11 @@
         <button on:click={handleEdit} class='button edit' aria-label='Ubah {penerima.nama}'>
             <Icon name="square-pen" />Ubah
         </button>
-        {#if jumlah}
+        {#if jumlah === null}
+            <button type="button" disabled class='button print' aria-busy='true' aria-label='Memuat status print {penerima.nama}'>
+                Memuat...
+            </button>
+        {:else if jumlah}
             <button on:click={handleSelect} class='button tinted print' aria-label='{penerima.nama}, di daftar print, {jumlah} label, lihat'>
                 <Icon name="list-checks" />Di daftar <span class="badge">{jumlah}</span>
             </button>

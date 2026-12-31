@@ -2,6 +2,7 @@ import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebas
 import { readable } from 'svelte/store';
 import { clearAddressCache } from './addressCache';
 import { auth } from './firebase';
+import { clearPrintSelectionCache } from './printSelectionCache';
 
 // Whether an admin is logged in; undefined until Firebase has checked.
 export const isLogged = readable(undefined, set =>
@@ -24,6 +25,7 @@ export const loginErrorMessage = ({ code }) => LOGIN_ERRORS[code] ?? 'Gagal masu
 export const logOut = async () => {
     await signOut(auth);
     clearAddressCache();
+    clearPrintSelectionCache();
 };
 
 export const getToken = () => auth.currentUser.getIdToken();

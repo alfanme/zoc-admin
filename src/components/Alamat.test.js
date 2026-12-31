@@ -2,27 +2,41 @@ import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import Alamat from './Alamat.svelte';
 
-const { mockAddresses, mockSelection, list } = vi.hoisted(() => ({
-    mockAddresses: Array.from({ length: 95 }, (_, i) => ({
-        id: `a${i + 1}`,
-        key: 95 - i,
-        nama: i === 0 ? 'Budi Utama' : i === 90 ? 'Zara Khusus' : `Pelanggan ${i + 1}`,
-        hp: `0812-0000-${String(i).padStart(4, '0')}`,
-        alamat: `Jl. Melati No. ${i + 1}`,
-    })),
-    mockSelection: [
+const { mockAddresses, mockSelection, list, printSelectionStore } = vi.hoisted(() => {
+    const createStore = (initial) => {
+        let value = initial;
+        const subscribers = new Set();
+        return {
+            subscribe: (run) => {
+                run(value);
+                subscribers.add(run);
+                return () => subscribers.delete(run);
+            },
+            set: (next) => {
+                value = next;
+                subscribers.forEach(run => run(value));
+            },
+        };
+    };
+    const selection = [
         { id: 'p1', alamatId: 'a1', jumlah: 2, penerima: { nama: 'Budi Utama', hp: '0812-0000-0000', alamat: 'Jl. Melati No. 1' }, pengirim: { nama: 'Pempek Zaskia' } },
         { id: 'p2', alamatId: 'a1', jumlah: 3, penerima: { nama: 'Budi Utama', hp: '0812-0000-0000', alamat: 'Jl. Melati No. 1' }, pengirim: { nama: 'Toko Lain' } },
         // Legacy item without alamatId matched by details.
         { id: 'p3', jumlah: 1, penerima: { nama: 'Pelanggan 2', hp: '0812-0000-0001', alamat: 'Jl. Melati No. 2' }, pengirim: { nama: 'Pempek Zaskia' } },
-    ],
-    list: (items) => ({
-        subscribe: (run) => {
-            run({ loading: false, failed: false, offline: false, items });
-            return () => {};
-        },
-    }),
-}));
+    ];
+    return {
+        mockAddresses: Array.from({ length: 95 }, (_, i) => ({
+            id: `a${i + 1}`,
+            key: 95 - i,
+            nama: i === 0 ? 'Budi Utama' : i === 90 ? 'Zara Khusus' : `Pelanggan ${i + 1}`,
+            hp: `0812-0000-${String(i).padStart(4, '0')}`,
+            alamat: `Jl. Melati No. ${i + 1}`,
+        })),
+        mockSelection: selection,
+        list: (items) => createStore({ loading: false, failed: false, offline: false, items }),
+        printSelectionStore: createStore({ loading: false, failed: false, offline: false, items: selection }),
+    };
+});
 
 vi.mock('../database/session', () => ({ logOut: vi.fn() }));
 vi.mock('../database/addressBook', () => ({
@@ -36,7 +50,7 @@ vi.mock('../database/addressBook', () => ({
     deleteAddress: vi.fn(),
 }));
 vi.mock('../database/printSelection', () => ({
-    printSelection: list(mockSelection),
+    printSelection: printSelectionStore,
     isFor: (item, customer) => item.alamatId
         ? item.alamatId === customer.id
         : ['nama', 'hp', 'alamat'].every(field => item.penerima[field] === customer[field]),
@@ -54,6 +68,7 @@ let page;
 
 beforeEach(() => {
     vi.useFakeTimers();
+    printSelectionStore.set({ loading: false, failed: false, offline: false, items: mockSelection });
     sentinelCallback = null;
     globalThis.IntersectionObserver = class {
         constructor(callback) {
@@ -148,4 +163,21 @@ test('trailing whitespace in search does not reset pagination', () => {
     vi.advanceTimersByTime(120);
     flushSync();
     expect(cards()).toHaveLength(80);
+});
+
+test('shows disabled Memuat... button while print selection is loading instead of flashing Tambah print', () => {
+    printSelectionStore.set({ loading: true, failed: false, offline: false, items: [] });
+    flushSync();
+
+    const firstButton = cards()[0].querySelector('.print');
+    expect(firstButton.textContent.trim()).toBe('Memuat...');
+    expect(firstButton.disabled).toBe(true);
+    expect(firstButton.getAttribute('aria-busy')).toBe('true');
+    expect(cards()[0].textContent).not.toContain('Tambah print');
+
+    printSelectionStore.set({ loading: false, failed: false, offline: false, items: mockSelection });
+    flushSync();
+
+    expect(cards()[0].textContent).toContain('Di daftar 5');
+    expect(cards()[2].textContent).toContain('Tambah print');
 });
