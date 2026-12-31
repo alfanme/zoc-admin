@@ -1,10 +1,14 @@
 import { addDoc, collection, deleteDoc, doc, increment, orderBy, query, updateDoc, writeBatch } from 'firebase/firestore';
 import { db } from './firebase';
 import { liveList } from './liveList';
+import { readPrintSelectionCache, writePrintSelectionCache } from './printSelectionCache';
 import { getToken } from './session';
 
 // The addresses chosen for printing, in the order they were chosen.
-export const printSelection = liveList(query(collection(db, 'terpilih'), orderBy('key')));
+export const printSelection = liveList(
+    query(collection(db, 'terpilih'), orderBy('key')),
+    { readCache: readPrintSelectionCache, writeCache: writePrintSelectionCache },
+);
 
 // Whether a print list item is for this customer. Items saved before they held the
 // customer's id are matched by their details.
