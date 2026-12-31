@@ -1,4 +1,5 @@
 <script>
+    import {onDestroy} from 'svelte'
     import {push} from 'svelte-spa-router'
     import {addressBook, deleteAddress, searchAddresses} from '../database/addressBook'
     import {isFor, printSelection, toLabels} from '../database/printSelection'
@@ -18,23 +19,96 @@
     // From the router: 'daftar' opens the print list on screens too small to show it beside the customers.
     export let params = undefined
 
+    const PAGE_SIZE = 40
+
     let search = ''
+    let activeSearch = ''
     let searchInput
+    let searchTimer
+
+    const scheduleSearch = (value) => {
+        clearTimeout(searchTimer)
+        const trimmed = value.trim()
+        if (!trimmed) {
+            activeSearch = ''
+            return
+        }
+        searchTimer = setTimeout(() => {
+            activeSearch = trimmed
+        }, 120)
+    }
+
+    $: scheduleSearch(search)
+    onDestroy(() => clearTimeout(searchTimer))
 
     const clearSearch = () => {
+        clearTimeout(searchTimer)
         search = ''
+        activeSearch = ''
         searchInput.focus()
     }
 
-    $: filtered = searchAddresses($addressBook.items, search)
+    let visibleCount = PAGE_SIZE
+    let scrollContainer
+    let lastActiveSearch = ''
+
+    $: if (activeSearch !== lastActiveSearch) {
+        lastActiveSearch = activeSearch
+        visibleCount = PAGE_SIZE
+        if (scrollContainer) scrollContainer.scrollTop = 0
+    }
+
+    $: filtered = searchAddresses($addressBook.items, activeSearch)
+    $: visible = filtered.slice(0, visibleCount)
+    $: hasMore = visibleCount < filtered.length
+
+    const loadMore = (node) => {
+        const observer = new IntersectionObserver(entries => {
+            if (entries.some(entry => entry.isIntersecting)) {
+                visibleCount = Math.min(visibleCount + PAGE_SIZE, filtered.length)
+            }
+        }, { root: scrollContainer ?? node.closest('.scroll'), rootMargin: '400px' })
+        observer.observe(node)
+
+        return {
+            update: () => {
+                observer.unobserve(node)
+                observer.observe(node)
+            },
+            destroy: () => observer.disconnect(),
+        }
+    }
 
     // The open dialog: 'add', 'edit', 'select', 'senders' or 'delete', with the address it is about.
     let dialog = null
 
-    $: countLabels = (address) =>
-        toLabels($printSelection.items.filter(item => isFor(item, address))).length
+    const indexPrintSelection = (items) => {
+        const byId = new Map()
+        const legacy = []
+        let total = 0
+        for (const item of items) {
+            const count = toLabels([item]).length
+            total += count
+            if (item.alamatId) {
+                byId.set(item.alamatId, (byId.get(item.alamatId) ?? 0) + count)
+            } else {
+                legacy.push({ item, count })
+            }
+        }
+        return { byId, legacy, total }
+    }
 
-    $: labelCount = toLabels($printSelection.items).length
+    $: printCounts = indexPrintSelection($printSelection.items)
+
+    $: labelCount = printCounts.total
+
+    $: countLabels = (address) => {
+        let count = printCounts.byId.get(address.id) ?? 0
+        for (const entry of printCounts.legacy) {
+            if (isFor(entry.item, address)) count += entry.count
+        }
+        return count
+    }
 
     const closeDialog = () => {
         dialog = null
@@ -54,7 +128,7 @@
                 </div>
                 <button class="button new" on:click={() => dialog = {type: 'add'}}><Icon name="user-plus" />Pelanggan baru</button>
             </div>
-            <div class="scroll">
+            <div class="scroll" bind:this={scrollContainer}>
                 {#if $addressBook.loading}
                     <div class='loading-container'>
                         <Loading />
@@ -64,10 +138,10 @@
                 {:else if $addressBook.failed}
                     <Notice kind="stop" title="Gagal memuat pelanggan" alert>Muat ulang halaman ini.</Notice>
                 {:else}
-                    <p class='found'>{search ? `${filtered.length} dari ` : ''}{$addressBook.items.length} pelanggan</p>
+                    <p class='found'>{activeSearch ? `${filtered.length} dari ` : ''}{$addressBook.items.length} pelanggan</p>
                     <div class='alamat-wrapper'>
                         {#if filtered.length}
-                            {#each filtered as address (address.id)}
+                            {#each visible as address (address.id)}
                                 <CardAlamat
                                     penerima={address}
                                     jumlah={countLabels(address)}
@@ -75,8 +149,11 @@
                                     handleSelect={() => dialog = {type: countLabels(address) ? 'senders' : 'select', address}}
                                 />
                             {/each}
+                            {#if hasMore}
+                                <div class="sentinel" use:loadMore={visible.length} aria-hidden="true"></div>
+                            {/if}
                         {:else}
-                            <p class='no-data'>{search ? `"${search.trim()}" tidak ditemukan.` : 'Belum ada pelanggan.'}</p>
+                            <p class='no-data'>{activeSearch ? `"${activeSearch}" tidak ditemukan.` : 'Belum ada pelanggan.'}</p>
                         {/if}
                     </div>
                 {/if}
@@ -223,6 +300,11 @@
         color: var(--muted);
         text-align: center;
         overflow-wrap: anywhere;
+    }
+
+    .sentinel {
+        height: 1px;
+        grid-column: 1 / -1;
     }
 
     @media (min-width: 41.25rem) {

@@ -1,5 +1,6 @@
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { readable } from 'svelte/store';
+import { clearAddressCache } from './addressCache';
 import { auth } from './firebase';
 
 // Whether an admin is logged in; undefined until Firebase has checked.
@@ -20,7 +21,10 @@ const LOGIN_ERRORS = {
 
 export const loginErrorMessage = ({ code }) => LOGIN_ERRORS[code] ?? 'Gagal masuk. Coba lagi.';
 
-export const logOut = () => signOut(auth);
+export const logOut = async () => {
+    await signOut(auth);
+    clearAddressCache();
+};
 
 export const getToken = () => auth.currentUser.getIdToken();
 

@@ -96,6 +96,21 @@ test('a failed load stops loading and is reported', () => {
     unsubscribe();
 });
 
+test('a metadata-only snapshot with no doc changes does not emit again', () => {
+    onSnapshot.mockReturnValue(() => {});
+    const seen = [];
+    const unsubscribe = printSelection.subscribe(v => seen.push(v));
+    const answer = onSnapshot.mock.calls[0][2];
+
+    const docs = [{ id: 'x', data: () => ({ jumlah: 1 }) }];
+    answer({ docs, empty: false, metadata: { fromCache: true }, docChanges: () => [{ type: 'added' }] });
+    answer({ docs, empty: false, metadata: { fromCache: false }, docChanges: () => [] });
+    expect(seen).toHaveLength(2);
+    expect(seen[1]).toEqual({ loading: false, failed: false, offline: false, items: [{ id: 'x', jumlah: 1 }] });
+
+    unsubscribe();
+});
+
 test('a refused PDF request is an error', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 500 })));
     await expect(downloadPdf()).rejects.toThrow('500');
