@@ -1,10 +1,13 @@
-const CACHE_KEY = `zoc-admin:alamat:v1:${import.meta.env.VITE_FIREBASE_PROJECT_ID || 'default'}`;
+const CACHE_VERSION = 1;
+const CACHE_KEY = `zoc-admin:alamat:v${CACHE_VERSION}:${import.meta.env.VITE_FIREBASE_PROJECT_ID || 'default'}`;
 
 const isValidCache = (data) =>
     data !== null
     && typeof data === 'object'
-    && data.version === 1
+    && data.version === CACHE_VERSION
     && Array.isArray(data.items)
+    && data.items.every(item => item !== null && typeof item === 'object' && typeof item.id === 'string')
+    && (data.fullSyncAt === undefined || Number.isFinite(data.fullSyncAt))
     && data.cursor !== null
     && typeof data.cursor === 'object'
     && Number.isFinite(data.cursor.seconds)

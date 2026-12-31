@@ -28,12 +28,13 @@
 
     const scheduleSearch = (value) => {
         clearTimeout(searchTimer)
-        if (!value.trim()) {
+        const trimmed = value.trim()
+        if (!trimmed) {
             activeSearch = ''
             return
         }
         searchTimer = setTimeout(() => {
-            activeSearch = value
+            activeSearch = trimmed
         }, 120)
     }
 
@@ -61,7 +62,7 @@
     $: visible = filtered.slice(0, visibleCount)
     $: hasMore = visibleCount < filtered.length
 
-    const loadMore = (node, _count) => {
+    const loadMore = (node) => {
         const observer = new IntersectionObserver(entries => {
             if (entries.some(entry => entry.isIntersecting)) {
                 visibleCount = Math.min(visibleCount + PAGE_SIZE, filtered.length)
@@ -81,11 +82,11 @@
     // The open dialog: 'add', 'edit', 'select', 'senders' or 'delete', with the address it is about.
     let dialog = null
 
-    $: printCounts = (() => {
+    const indexPrintSelection = (items) => {
         const byId = new Map()
         const legacy = []
         let total = 0
-        for (const item of $printSelection.items) {
+        for (const item of items) {
             const count = toLabels([item]).length
             total += count
             if (item.alamatId) {
@@ -95,7 +96,9 @@
             }
         }
         return { byId, legacy, total }
-    })()
+    }
+
+    $: printCounts = indexPrintSelection($printSelection.items)
 
     $: labelCount = printCounts.total
 
@@ -150,7 +153,7 @@
                                 <div class="sentinel" use:loadMore={visible.length} aria-hidden="true"></div>
                             {/if}
                         {:else}
-                            <p class='no-data'>{activeSearch ? `"${activeSearch.trim()}" tidak ditemukan.` : 'Belum ada pelanggan.'}</p>
+                            <p class='no-data'>{activeSearch ? `"${activeSearch}" tidak ditemukan.` : 'Belum ada pelanggan.'}</p>
                         {/if}
                     </div>
                 {/if}

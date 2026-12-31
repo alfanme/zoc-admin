@@ -3,6 +3,9 @@ import { readable } from 'svelte/store';
 
 const LOADING = { loading: true, failed: false, offline: false, items: [] };
 const ZERO_CURSOR = { seconds: 0, nanoseconds: 0 };
+const CACHE_VERSION = 1;
+const INITIAL_RETRY_DELAY_MS = 3000;
+const MAX_RETRY_DELAY_MS = 15000;
 const DEFAULT_RESYNC_INTERVAL_MS = 30 * 24 * 60 * 60 * 1000;
 
 const toRecord = (doc) => {
@@ -27,7 +30,7 @@ const sameRecord = (a, b) => {
 };
 
 const sortedItems = (byId) =>
-    [...byId.values()].sort((a, b) => (b.key ?? 0) - (a.key ?? 0));
+    [...byId.values()].sort((a, b) => (b.key ?? 0) - (a.key ?? 0) || String(a.id).localeCompare(String(b.id)));
 
 const isOfflineError = (error) =>
     error?.code === 'unavailable' || (typeof navigator !== 'undefined' && navigator.onLine === false);
@@ -44,10 +47,20 @@ export const syncedList = ({
     let stopDelta = () => {};
     let stopOnline = () => {};
     let retryTimer = null;
-    let retryDelay = 3000;
+    let retryDelay = INITIAL_RETRY_DELAY_MS;
     let byId = new Map();
+    let currentItems = [];
     let cursor = ZERO_CURSOR;
     let fullSyncAt = 0;
+
+    const persistCache = () => {
+        writeCache({
+            version: CACHE_VERSION,
+            cursor,
+            fullSyncAt,
+            items: currentItems,
+        });
+    };
 
     const stopRetry = () => {
         if (retryTimer !== null) {
@@ -55,6 +68,28 @@ export const syncedList = ({
             retryTimer = null;
         }
         stopOnline();
+    };
+
+    const scheduleRetry = () => {
+        stopRetry();
+        const delay = retryDelay;
+        retryDelay = Math.min(retryDelay * 2, MAX_RETRY_DELAY_MS);
+        retryTimer = setTimeout(() => {
+            stopRetry();
+            if (!cancelled) seedFromServer({ background: false });
+        }, delay);
+        if (typeof window !== 'undefined') {
+            const retry = () => {
+                stopRetry();
+                retryDelay = INITIAL_RETRY_DELAY_MS;
+                if (!cancelled) seedFromServer({ background: false });
+            };
+            window.addEventListener('online', retry);
+            stopOnline = () => {
+                window.removeEventListener('online', retry);
+                stopOnline = () => {};
+            };
+        }
     };
 
     const startDeltaListener = (fromCursor) => {
@@ -93,18 +128,12 @@ export const syncedList = ({
                     }
                 }
 
-                let items;
                 if (changed) {
-                    items = sortedItems(byId);
-                    set({ loading: false, failed: false, offline: false, items });
+                    currentItems = sortedItems(byId);
+                    set({ loading: false, failed: false, offline: false, items: currentItems });
                 }
                 if (changed || cursorAdvanced) {
-                    writeCache({
-                        version: 1,
-                        cursor,
-                        fullSyncAt,
-                        items: items ?? sortedItems(byId),
-                    });
+                    persistCache();
                 }
             },
             error => {
@@ -118,7 +147,7 @@ export const syncedList = ({
             const snapshot = await getDocsFromServer(collectionRef);
             if (cancelled) return;
             stopRetry();
-            retryDelay = 3000;
+            retryDelay = INITIAL_RETRY_DELAY_MS;
 
             const nextById = new Map();
             let nextCursor = ZERO_CURSOR;
@@ -136,9 +165,9 @@ export const syncedList = ({
             byId = nextById;
             cursor = nextCursor;
             fullSyncAt = Date.now();
-            const items = sortedItems(byId);
-            writeCache({ version: 1, cursor, fullSyncAt, items });
-            set({ loading: false, failed: false, offline: false, items });
+            currentItems = sortedItems(byId);
+            persistCache();
+            set({ loading: false, failed: false, offline: false, items: currentItems });
             startDeltaListener(cursor);
         } catch (error) {
             if (cancelled) return;
@@ -147,25 +176,7 @@ export const syncedList = ({
                 startDeltaListener(cursor);
             } else if (isOfflineError(error)) {
                 set({ loading: false, failed: false, offline: true, items: [] });
-                stopRetry();
-                const delay = retryDelay;
-                retryDelay = Math.min(retryDelay * 2, 15000);
-                retryTimer = setTimeout(() => {
-                    stopRetry();
-                    if (!cancelled) seedFromServer({ background: false });
-                }, delay);
-                if (typeof window !== 'undefined') {
-                    const retry = () => {
-                        stopRetry();
-                        retryDelay = 3000;
-                        if (!cancelled) seedFromServer({ background: false });
-                    };
-                    window.addEventListener('online', retry);
-                    stopOnline = () => {
-                        window.removeEventListener('online', retry);
-                        stopOnline = () => {};
-                    };
-                }
+                scheduleRetry();
             } else {
                 console.error(error);
                 set({ loading: false, failed: true, offline: false, items: [] });
@@ -180,7 +191,8 @@ export const syncedList = ({
         }
         cursor = { seconds: cached.cursor.seconds, nanoseconds: cached.cursor.nanoseconds };
         fullSyncAt = cached.fullSyncAt ?? 0;
-        set({ loading: false, failed: false, offline: false, items: sortedItems(byId) });
+        currentItems = sortedItems(byId);
+        set({ loading: false, failed: false, offline: false, items: currentItems });
 
         if (resyncIntervalMs > 0 && fullSyncAt > 0 && Date.now() - fullSyncAt > resyncIntervalMs) {
             seedFromServer({ background: true });

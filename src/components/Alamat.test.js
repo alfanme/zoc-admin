@@ -129,3 +129,23 @@ test('counts labels accurately for both alamatId and legacy print items', () => 
     expect(cards()[2].textContent).toContain('Tambah print');
     expect(document.querySelector('.dock .primary').getAttribute('aria-label')).toContain('6 label');
 });
+
+test('trailing whitespace in search does not reset pagination', () => {
+    const input = document.querySelector('input[type="search"]');
+    input.value = 'pelanggan';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync();
+    vi.advanceTimersByTime(120);
+    flushSync();
+
+    sentinelCallback([{ isIntersecting: true }]);
+    flushSync();
+    expect(cards()).toHaveLength(80);
+
+    input.value = 'pelanggan ';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    flushSync();
+    vi.advanceTimersByTime(120);
+    flushSync();
+    expect(cards()).toHaveLength(80);
+});

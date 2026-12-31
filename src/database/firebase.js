@@ -19,6 +19,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 
+// Fall back to default memory cache if HMR re-initializes Firestore or persistent storage is unavailable.
 let firestore;
 try {
     firestore = initializeFirestore(app, {

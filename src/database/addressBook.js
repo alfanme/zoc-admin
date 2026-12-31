@@ -16,7 +16,7 @@ const searchIndex = new WeakMap();
 const getSearchEntry = (address) => {
     let entry = searchIndex.get(address);
     if (!entry) {
-        const { nama, hp, alamat } = address;
+        const { nama = '', hp = '', alamat = '' } = address;
         entry = {
             text: `${nama}\n${hp}\n${alamat}`.toLowerCase(),
             digits: `${hp}`.replace(/\D/g, ''),
@@ -45,14 +45,15 @@ const updateAddress = async (id, details) => {
         getDoc(doc(db, 'alamat', id)),
         getDocs(collection(db, 'terpilih')),
     ]);
-    if (before.exists?.() === false || before.data()?.deletedAt) {
+    const beforeData = before.data();
+    if (before.exists?.() === false || !beforeData || beforeData.deletedAt) {
         throw new Error('Pelanggan ini sudah dihapus.');
     }
 
     const batch = writeBatch(db);
     batch.update(doc(db, 'alamat', id), { ...details, updatedAt: serverTimestamp() });
     items.docs
-        .filter(item => isFor(item.data(), { ...before.data(), id }))
+        .filter(item => isFor(item.data(), { ...beforeData, id }))
         .forEach(item => batch.update(item.ref, { alamatId: id, penerima: details }));
     await batch.commit();
 };

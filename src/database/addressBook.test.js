@@ -101,3 +101,9 @@ test.each([
     expect(searchAddresses(all, text)).toEqual([budi]);
     expect(searchAddresses(all, ' ')).toBe(all);
 });
+
+test('missing fields on a legacy address do not match "undefined"', () => {
+    const incomplete = { id: 'old', nama: 'Budi' };
+    expect(searchAddresses([incomplete], 'undefined')).toEqual([]);
+    expect(searchAddresses([incomplete], 'budi')).toEqual([incomplete]);
+});
