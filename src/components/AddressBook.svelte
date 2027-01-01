@@ -6,12 +6,12 @@
     import Customer from './Customer.svelte'
     import Notice from './Notice.svelte'
     import Navbar from './Navbar.svelte'
-    import CardAlamat from './CardAlamat.svelte'
-    import AlamatForm from './AlamatForm.svelte'
+    import AddressCard from './AddressCard.svelte'
+    import AddressForm from './AddressForm.svelte'
     import DeleteDialog from './DeleteDialog.svelte'
     import SenderForm from './SenderForm.svelte'
     import SenderList from './SenderList.svelte'
-    import SelectedAlamat from './SelectedAlamat.svelte'
+    import PrintSelection from './PrintSelection.svelte'
     import Loading from './Loading.svelte'
     import Offline from './Offline.svelte'
     import Icon from './Icon.svelte'
@@ -142,7 +142,7 @@
                     <div class='alamat-wrapper'>
                         {#if filtered.length}
                             {#each visible as address (address.id)}
-                                <CardAlamat
+                                <AddressCard
                                     penerima={address}
                                     jumlah={$printSelection.loading ? null : countLabels(address)}
                                     handleEdit={() => dialog = {type: 'edit', address}}
@@ -160,7 +160,7 @@
             </div>
         </main>
         <aside class:open={params?.panel}>
-            <SelectedAlamat />
+            <PrintSelection />
         </aside>
     </section>
     <div class="dock pair">
@@ -191,7 +191,7 @@
         <Notice kind="stop" title="Tidak bisa dikembalikan">Data pelanggan ini terhapus selamanya.</Notice>
     </DeleteDialog>
 {:else if dialog}
-    <AlamatForm
+    <AddressForm
         address={dialog.address}
         isInPrintList={dialog.address && countLabels(dialog.address) > 0}
         onDelete={() => dialog = {type: 'delete', address: dialog.address}}

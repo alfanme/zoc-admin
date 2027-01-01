@@ -2,7 +2,7 @@ import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { deleteAddress } from '../database/addressBook';
 import { removeFromPrintSelection } from '../database/printSelection';
-import Alamat from './Alamat.svelte';
+import AddressBook from './AddressBook.svelte';
 
 const { list } = vi.hoisted(() => ({
     list: (items) => ({
@@ -42,7 +42,7 @@ const dialog = () => document.querySelector('dialog');
 let page;
 beforeEach(() => {
     vi.resetAllMocks();
-    page = mount(Alamat, { target: document.body });
+    page = mount(AddressBook, { target: document.body });
     flushSync();
 });
 afterEach(() => unmount(page));

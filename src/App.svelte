@@ -2,7 +2,7 @@
 	import Router, {replace, router} from 'svelte-spa-router'
 	import {wrap} from 'svelte-spa-router/wrap'
 	import Login from './components/Login.svelte'
-	import Alamat from './components/Alamat.svelte'
+	import AddressBook from './components/AddressBook.svelte'
 	import Printable from './components/Printable.svelte'
 	import NotFound from './components/NotFound.svelte'
 	import KeepLoaded from './components/KeepLoaded.svelte'
@@ -26,7 +26,7 @@
 		}),
 		// The print list is part of the same page, so going back keeps the search and scroll position.
 		'/alamat/:panel?': wrap({
-			component: Alamat,
+			component: AddressBook,
 			conditions: [
 				(detail) => ($isLogged)
 			]

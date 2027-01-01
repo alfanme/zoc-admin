@@ -1,6 +1,6 @@
 import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import Alamat from './Alamat.svelte';
+import AddressBook from './AddressBook.svelte';
 
 const { mockAddresses, mockSelection, list, printSelectionStore } = vi.hoisted(() => {
     const createStore = (initial) => {
@@ -82,7 +82,7 @@ beforeEach(() => {
         unobserve() {}
         disconnect() {}
     };
-    page = mount(Alamat, { target: document.body });
+    page = mount(AddressBook, { target: document.body });
     flushSync();
 });
 

@@ -1,7 +1,7 @@
 <script>
     import {push} from 'svelte-spa-router'
     import {clearPrintSelection, countCustomers, downloadPdf, printSelection, toLabels} from '../database/printSelection'
-    import CardSelectedAlamat from './CardSelectedAlamat.svelte'
+    import PrintItemCard from './PrintItemCard.svelte'
     import Customer from './Customer.svelte'
     import DeleteDialog from './DeleteDialog.svelte'
     import Icon from './Icon.svelte'
@@ -56,7 +56,7 @@
             <Notice kind="stop" title="Gagal memuat daftar print" alert>Muat ulang halaman ini.</Notice>
         {:else if $printSelection.items.length}
             {#each $printSelection.items as item (item.id)}
-                <CardSelectedAlamat data={item} onOpen={(type) => dialog = {type, item}} />
+                <PrintItemCard data={item} onOpen={(type) => dialog = {type, item}} />
             {/each}
             <button class="button plain soft-danger" on:click={() => dialog = {type: 'clear'}}>
                 <Icon name="list-x" />Kosongkan daftar
