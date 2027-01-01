@@ -27,11 +27,17 @@ test('login state is unknown until Firebase answers, then follows it', () => {
 
 test.each([
     [false, '/', '/login'],
+    [false, '/alamat', '/login'],
     [false, '/print', '/login'],
     [false, '/login', undefined],
-    [true, '/', '/alamat'],
-    [true, '/login', '/alamat'],
-    [true, '/alamat', undefined],
+    [true, '/', '/addresses'],
+    [true, '/login', '/addresses'],
+    [true, '/alamat', '/addresses'],
+    [true, '/alamat/', '/addresses'],
+    [true, '/alamat/daftar', '/addresses/print-list'],
+    [true, '/alamat/daftar/', '/addresses/print-list'],
+    [true, '/addresses', undefined],
+    [true, '/addresses/print-list', undefined],
     [true, '/print', undefined],
 ])('logged in: %s, on %s, goes to %s', (logged, location, target) => {
     expect(redirectFor(logged, location)).toBe(target);

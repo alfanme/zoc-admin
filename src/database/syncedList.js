@@ -8,9 +8,9 @@ const INITIAL_RETRY_DELAY_MS = 3000;
 const MAX_RETRY_DELAY_MS = 15000;
 const DEFAULT_RESYNC_INTERVAL_MS = 30 * 24 * 60 * 60 * 1000;
 
-const toRecord = (doc) => {
-    const { updatedAt, deletedAt, ...rest } = doc.data();
-    return { ...rest, id: doc.id };
+const defaultFromData = (data, id) => {
+    const { updatedAt, deletedAt, ...rest } = data;
+    return { ...rest, id };
 };
 
 const toCursor = (ts) =>
@@ -41,6 +41,7 @@ export const syncedList = ({
     collectionRef,
     readCache,
     writeCache,
+    fromData = defaultFromData,
     resyncIntervalMs = DEFAULT_RESYNC_INTERVAL_MS,
 }) => readable(LOADING, set => {
     let cancelled = false;
@@ -114,7 +115,7 @@ export const syncedList = ({
                     if (data.deletedAt) {
                         if (byId.delete(doc.id)) changed = true;
                     } else {
-                        const record = toRecord(doc);
+                        const record = fromData(data, doc.id);
                         if (!sameRecord(byId.get(doc.id), record)) {
                             byId.set(doc.id, record);
                             changed = true;
@@ -158,7 +159,7 @@ export const syncedList = ({
                     nextCursor = docCursor;
                 }
                 if (!data.deletedAt) {
-                    nextById.set(doc.id, toRecord(doc));
+                    nextById.set(doc.id, fromData(data, doc.id));
                 }
             }
 

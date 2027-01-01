@@ -20,7 +20,7 @@
         onDelete={() => removeFromPrintSelection(item.id)}
         {onClose}
     >
-        <Customer {...item.penerima} pengirim={item.pengirim.nama} jumlah={item.jumlah} boxed />
+        <Customer {...item.recipient} sender={item.sender.name} amount={item.amount} boxed />
         <Notice kind="calm" title="Data pelanggan tetap tersimpan." />
     </DeleteDialog>
 {/if}

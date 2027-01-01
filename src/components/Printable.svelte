@@ -27,7 +27,7 @@
         {:else if $printSelection.failed}
             <Notice kind="stop" title="Gagal memuat daftar print" alert>Muat ulang halaman ini.</Notice>
         {:else if $printSelection.items.length}
-            <div class="kertas">
+            <div class="sheet">
                 {#each toLabels($printSelection.items) as label}
                     <CardPrintable data={label} {tintColor} />
                 {/each}
@@ -47,7 +47,7 @@
         padding: 16px;
     }
 
-    .kertas {
+    .sheet {
         display: grid;
         grid-auto-rows: max-content;
     }
@@ -76,7 +76,7 @@
             overflow-y: auto;
         }
 
-        .kertas {
+        .sheet {
             max-width: 720px;
             margin: 0 auto;
             padding: 16px;
@@ -130,13 +130,13 @@
     }
 
     @media screen and (min-width: 41.25rem) {
-        .kertas {
+        .sheet {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
 
     @media print {
-        .kertas {
+        .sheet {
             width: 100%;
             height: 29.7cm;
             gap: 40px;

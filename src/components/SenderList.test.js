@@ -5,14 +5,14 @@ import SenderList from './SenderList.svelte';
 
 vi.mock('../database/printSelection', async () => ({
     printSelection: (await import('svelte/store')).writable(),
-    isFor: (item, customer) => item.alamatId === customer.id,
-    toLabels: (items) => items.flatMap(item => Array(item.jumlah).fill(item)),
+    isFor: (item, customer) => item.addressId === customer.id,
+    toLabels: (items) => items.flatMap(item => Array(item.amount).fill(item)),
     addToPrintSelection: vi.fn(),
     removeFromPrintSelection: vi.fn(),
 }));
 
-const address = { id: 'a1', nama: 'Budi', hp: '0812', alamat: 'Jl. Mawar 1' };
-const item = (id, alamatId, pengirim, jumlah) => ({ id, alamatId, jumlah, penerima: address, pengirim: { nama: pengirim } });
+const address = { id: 'a1', name: 'Budi', phone: '0812', address: 'Jl. Mawar 1' };
+const item = (id, addressId, senderName, amount) => ({ id, addressId, amount, recipient: address, sender: { name: senderName } });
 const own = [item('p1', 'a1', 'Pempek Zaskia', 2), item('p2', 'a1', 'Toko Melati', 1)];
 const show = (items) => {
     printSelection.set({ loading: false, failed: false, offline: false, items });
@@ -36,7 +36,7 @@ afterEach(() => unmount(list));
 
 test('shows only this customer\'s senders and the total', () => {
     expect(dialog().textContent).toContain('3 label');
-    expect([...dialog().querySelectorAll('.sender .nama')].map(p => p.textContent)).toEqual(['Pempek Zaskia', 'Toko Melati']);
+    expect([...dialog().querySelectorAll('.sender .name')].map(p => p.textContent)).toEqual(['Pempek Zaskia', 'Toko Melati']);
 });
 
 test('another sender can be added, and cancelling returns to the list', () => {

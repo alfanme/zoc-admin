@@ -6,17 +6,17 @@
     import Customer from './Customer.svelte'
     import Notice from './Notice.svelte'
     import Navbar from './Navbar.svelte'
-    import CardAlamat from './CardAlamat.svelte'
-    import AlamatForm from './AlamatForm.svelte'
+    import AddressCard from './AddressCard.svelte'
+    import AddressForm from './AddressForm.svelte'
     import DeleteDialog from './DeleteDialog.svelte'
     import SenderForm from './SenderForm.svelte'
     import SenderList from './SenderList.svelte'
-    import SelectedAlamat from './SelectedAlamat.svelte'
+    import PrintSelection from './PrintSelection.svelte'
     import Loading from './Loading.svelte'
     import Offline from './Offline.svelte'
     import Icon from './Icon.svelte'
 
-    // From the router: 'daftar' opens the print list on screens too small to show it beside the customers.
+    // From the router: 'print-list' opens the print list on screens too small to show it beside the customers.
     export let params = undefined
 
     const PAGE_SIZE = 40
@@ -89,8 +89,8 @@
         for (const item of items) {
             const count = toLabels([item]).length
             total += count
-            if (item.alamatId) {
-                byId.set(item.alamatId, (byId.get(item.alamatId) ?? 0) + count)
+            if (item.addressId) {
+                byId.set(item.addressId, (byId.get(item.addressId) ?? 0) + count)
             } else {
                 legacy.push({ item, count })
             }
@@ -139,12 +139,12 @@
                     <Notice kind="stop" title="Gagal memuat pelanggan" alert>Muat ulang halaman ini.</Notice>
                 {:else}
                     <p class='found'>{activeSearch ? `${filtered.length} dari ` : ''}{$addressBook.items.length} pelanggan</p>
-                    <div class='alamat-wrapper'>
+                    <div class='address-list'>
                         {#if filtered.length}
                             {#each visible as address (address.id)}
-                                <CardAlamat
-                                    penerima={address}
-                                    jumlah={$printSelection.loading ? null : countLabels(address)}
+                                <AddressCard
+                                    recipient={address}
+                                    labelCount={$printSelection.loading ? null : countLabels(address)}
                                     handleEdit={() => dialog = {type: 'edit', address}}
                                     handleSelect={() => dialog = {type: countLabels(address) ? 'senders' : 'select', address}}
                                 />
@@ -160,12 +160,12 @@
             </div>
         </main>
         <aside class:open={params?.panel}>
-            <SelectedAlamat />
+            <PrintSelection />
         </aside>
     </section>
     <div class="dock pair">
         <button class="button" on:click={() => dialog = {type: 'add'}}><Icon name="user-plus" />Pelanggan baru</button>
-        <button class="button primary" aria-label="Lihat daftar print, {labelCount} label" on:click={() => push('/alamat/daftar')}>
+        <button class="button primary" aria-label="Lihat daftar print, {labelCount} label" on:click={() => push('/addresses/print-list')}>
             <Icon name="list" />Daftar print <span class="badge">{labelCount}</span>
         </button>
     </div>
@@ -182,7 +182,7 @@
         onDelete={() => deleteAddress(dialog.address.id)}
         onClose={closeDialog}
     >
-        <Customer nama={dialog.address.nama} hp={dialog.address.hp} alamat={dialog.address.alamat} boxed />
+        <Customer name={dialog.address.name} phone={dialog.address.phone} address={dialog.address.address} boxed />
         {#if countLabels(dialog.address)}
             <Notice kind="warn" title="Masih ada di daftar print">
                 {countLabels(dialog.address)} label tetap tercetak, kecuali dihapus juga dari daftar print.
@@ -191,7 +191,7 @@
         <Notice kind="stop" title="Tidak bisa dikembalikan">Data pelanggan ini terhapus selamanya.</Notice>
     </DeleteDialog>
 {:else if dialog}
-    <AlamatForm
+    <AddressForm
         address={dialog.address}
         isInPrintList={dialog.address && countLabels(dialog.address) > 0}
         onDelete={() => dialog = {type: 'delete', address: dialog.address}}
@@ -282,7 +282,7 @@
         justify-content: center;
     }
 
-    .alamat-wrapper {
+    .address-list {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(min(21.25rem, 100%), 1fr));
         gap: 16px;

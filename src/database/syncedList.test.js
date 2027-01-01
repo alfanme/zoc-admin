@@ -33,14 +33,14 @@ test('cold start fetches once from server, filters soft-deleted docs, sorts by k
     onSnapshot.mockReturnValue(stopDelta);
     getDocsFromServer.mockResolvedValue({
         docs: [
-            makeDoc('a1', { key: 10, nama: 'Old', updatedAt: { seconds: 100, nanoseconds: 5 } }),
-            makeDoc('a2', { key: 30, nama: 'New', updatedAt: { seconds: 200, nanoseconds: 9 } }),
-            makeDoc('a3', { key: 20, nama: 'Deleted', updatedAt: { seconds: 250, nanoseconds: 1 }, deletedAt: { seconds: 250, nanoseconds: 1 } }),
+            makeDoc('a1', { key: 10, name: 'Old', updatedAt: { seconds: 100, nanoseconds: 5 } }),
+            makeDoc('a2', { key: 30, name: 'New', updatedAt: { seconds: 200, nanoseconds: 9 } }),
+            makeDoc('a3', { key: 20, name: 'Deleted', updatedAt: { seconds: 250, nanoseconds: 1 }, deletedAt: { seconds: 250, nanoseconds: 1 } }),
         ],
     });
 
     const store = syncedList({
-        collectionRef: 'alamat-ref',
+        collectionRef: 'addresses-ref',
         readCache: () => null,
         writeCache,
     });
@@ -51,14 +51,14 @@ test('cold start fetches once from server, filters soft-deleted docs, sorts by k
 
     await settle();
 
-    expect(getDocsFromServer).toHaveBeenCalledExactlyOnceWith('alamat-ref');
+    expect(getDocsFromServer).toHaveBeenCalledExactlyOnceWith('addresses-ref');
     expect(seen[1]).toEqual({
         loading: false,
         failed: false,
         offline: false,
         items: [
-            { id: 'a2', key: 30, nama: 'New' },
-            { id: 'a1', key: 10, nama: 'Old' },
+            { id: 'a2', key: 30, name: 'New' },
+            { id: 'a1', key: 10, name: 'Old' },
         ],
     });
     expect(writeCache).toHaveBeenCalledOnce();
@@ -67,12 +67,12 @@ test('cold start fetches once from server, filters soft-deleted docs, sorts by k
         cursor: { seconds: 250, nanoseconds: 1 },
         fullSyncAt: expect.any(Number),
         items: [
-            { id: 'a2', key: 30, nama: 'New' },
-            { id: 'a1', key: 10, nama: 'Old' },
+            { id: 'a2', key: 30, name: 'New' },
+            { id: 'a1', key: 10, name: 'Old' },
         ],
     });
     expect(where).toHaveBeenCalledWith('updatedAt', '>=', expect.objectContaining({ seconds: 250, nanoseconds: 1 }));
-    expect(query).toHaveBeenCalledWith('alamat-ref', expect.objectContaining({ field: 'updatedAt', op: '>=' }));
+    expect(query).toHaveBeenCalledWith('addresses-ref', expect.objectContaining({ field: 'updatedAt', op: '>=' }));
     expect(onSnapshot).toHaveBeenCalledOnce();
 
     unsubscribe();
@@ -84,11 +84,11 @@ test('cold start uses zero cursor when legacy docs have no updatedAt', async () 
     const writeCache = vi.fn();
     onSnapshot.mockReturnValue(() => {});
     getDocsFromServer.mockResolvedValue({
-        docs: [makeDoc('legacy', { key: 1, nama: 'Legacy' })],
+        docs: [makeDoc('legacy', { key: 1, name: 'Legacy' })],
     });
 
     const store = syncedList({
-        collectionRef: 'alamat-ref',
+        collectionRef: 'addresses-ref',
         readCache: () => null,
         writeCache,
     });
@@ -109,13 +109,13 @@ test('warm start emits cache immediately, applies deltas, ignores unconfirmed cu
         cursor: { seconds: 100, nanoseconds: 10 },
         fullSyncAt: Date.now(),
         items: [
-            { id: 'a2', key: 20, nama: 'Siti' },
-            { id: 'a1', key: 10, nama: 'Budi' },
+            { id: 'a2', key: 20, name: 'Siti' },
+            { id: 'a1', key: 10, name: 'Budi' },
         ],
     };
 
     const store = syncedList({
-        collectionRef: 'alamat-ref',
+        collectionRef: 'addresses-ref',
         readCache: () => cached,
         writeCache,
     });
@@ -131,7 +131,7 @@ test('warm start emits cache immediately, applies deltas, ignores unconfirmed cu
     const onDelta = onSnapshot.mock.calls[0][2];
 
     // Unchanged boundary doc with same cursor: no emit, no cache write.
-    onDelta({ docs: [makeDoc('a2', { key: 20, nama: 'Siti', updatedAt: { seconds: 100, nanoseconds: 10 } })] });
+    onDelta({ docs: [makeDoc('a2', { key: 20, name: 'Siti', updatedAt: { seconds: 100, nanoseconds: 10 } })] });
     expect(seen).toHaveLength(1);
     expect(writeCache).not.toHaveBeenCalled();
 
@@ -139,8 +139,8 @@ test('warm start emits cache immediately, applies deltas, ignores unconfirmed cu
     // so a rejected/rolled-back write can never leave a phantom record in memory or cache.
     onDelta({
         docs: [
-            makeDoc('a3', { key: 30, nama: 'PendingNull', updatedAt: null }, true),
-            makeDoc('a1', { key: 10, nama: 'Budi Pending', updatedAt: { seconds: 999, nanoseconds: 0 } }, true),
+            makeDoc('a3', { key: 30, name: 'PendingNull', updatedAt: null }, true),
+            makeDoc('a1', { key: 10, name: 'Budi Pending', updatedAt: { seconds: 999, nanoseconds: 0 } }, true),
         ],
     });
     expect(seen).toHaveLength(1);
@@ -149,19 +149,19 @@ test('warm start emits cache immediately, applies deltas, ignores unconfirmed cu
     // Confirmed edit + soft-delete advances cursor and removes deleted item.
     onDelta({
         docs: [
-            makeDoc('a2', { key: 20, nama: 'Siti', updatedAt: { seconds: 100, nanoseconds: 25 }, deletedAt: { seconds: 100, nanoseconds: 25 } }),
-            makeDoc('a3', { key: 30, nama: 'Confirmed', updatedAt: { seconds: 100, nanoseconds: 50 } }),
+            makeDoc('a2', { key: 20, name: 'Siti', updatedAt: { seconds: 100, nanoseconds: 25 }, deletedAt: { seconds: 100, nanoseconds: 25 } }),
+            makeDoc('a3', { key: 30, name: 'Confirmed', updatedAt: { seconds: 100, nanoseconds: 50 } }),
         ],
     });
     expect(seen).toHaveLength(2);
-    expect(seen[1].items.map(i => i.nama)).toEqual(['Confirmed', 'Budi']);
+    expect(seen[1].items.map(i => i.name)).toEqual(['Confirmed', 'Budi']);
     expect(writeCache).toHaveBeenCalledOnce();
     expect(writeCache.mock.calls[0][0].cursor).toEqual({ seconds: 100, nanoseconds: 50 });
 
     // Confirmed timestamp advancement without record change still persists cursor.
     onDelta({
         docs: [
-            makeDoc('a3', { key: 30, nama: 'Confirmed', updatedAt: { seconds: 101, nanoseconds: 0 } }),
+            makeDoc('a3', { key: 30, name: 'Confirmed', updatedAt: { seconds: 101, nanoseconds: 0 } }),
         ],
     });
     expect(seen).toHaveLength(2);
@@ -178,7 +178,7 @@ test('offline cold start emits offline state, retries on online event, and clean
     onSnapshot.mockReturnValue(() => {});
 
     const store = syncedList({
-        collectionRef: 'alamat-ref',
+        collectionRef: 'addresses-ref',
         readCache: () => null,
         writeCache: vi.fn(),
     });
@@ -189,18 +189,18 @@ test('offline cold start emits offline state, retries on online event, and clean
     expect(seen[1]).toEqual({ loading: false, failed: false, offline: true, items: [] });
 
     getDocsFromServer.mockResolvedValueOnce({
-        docs: [makeDoc('a1', { key: 1, nama: 'Back', updatedAt: { seconds: 10, nanoseconds: 0 } })],
+        docs: [makeDoc('a1', { key: 1, name: 'Back', updatedAt: { seconds: 10, nanoseconds: 0 } })],
     });
     window.dispatchEvent(new Event('online'));
     await settle();
 
     expect(getDocsFromServer).toHaveBeenCalledTimes(2);
-    expect(seen[2]).toEqual({ loading: false, failed: false, offline: false, items: [{ id: 'a1', key: 1, nama: 'Back' }] });
+    expect(seen[2]).toEqual({ loading: false, failed: false, offline: false, items: [{ id: 'a1', key: 1, name: 'Back' }] });
 
     // Test cleanup when unsubscribed while waiting for online event.
     getDocsFromServer.mockRejectedValueOnce({ code: 'unavailable' });
     const store2 = syncedList({
-        collectionRef: 'alamat-ref',
+        collectionRef: 'addresses-ref',
         readCache: () => null,
         writeCache: vi.fn(),
     });
@@ -217,7 +217,7 @@ test('non-offline cold start error emits failed state', async () => {
     getDocsFromServer.mockRejectedValueOnce({ code: 'permission-denied' });
 
     const store = syncedList({
-        collectionRef: 'alamat-ref',
+        collectionRef: 'addresses-ref',
         readCache: () => null,
         writeCache: vi.fn(),
     });
@@ -237,15 +237,15 @@ test('stale cache shows cached items immediately and performs background resync'
         version: 1,
         cursor: { seconds: 50, nanoseconds: 0 },
         fullSyncAt: oldTime,
-        items: [{ id: 'a1', key: 1, nama: 'Cached' }],
+        items: [{ id: 'a1', key: 1, name: 'Cached' }],
     };
 
     getDocsFromServer.mockResolvedValueOnce({
-        docs: [makeDoc('a2', { key: 2, nama: 'Fresh', updatedAt: { seconds: 80, nanoseconds: 0 } })],
+        docs: [makeDoc('a2', { key: 2, name: 'Fresh', updatedAt: { seconds: 80, nanoseconds: 0 } })],
     });
 
     const store = syncedList({
-        collectionRef: 'alamat-ref',
+        collectionRef: 'addresses-ref',
         readCache: () => cached,
         writeCache,
         resyncIntervalMs: 30 * 24 * 60 * 60 * 1000,
@@ -253,11 +253,11 @@ test('stale cache shows cached items immediately and performs background resync'
     const seen = [];
     const unsubscribe = store.subscribe(v => seen.push(v));
 
-    expect(seen[0].items).toEqual([{ id: 'a1', key: 1, nama: 'Cached' }]);
+    expect(seen[0].items).toEqual([{ id: 'a1', key: 1, name: 'Cached' }]);
     await settle();
 
     expect(getDocsFromServer).toHaveBeenCalledOnce();
-    expect(seen[1].items).toEqual([{ id: 'a2', key: 2, nama: 'Fresh' }]);
+    expect(seen[1].items).toEqual([{ id: 'a2', key: 2, name: 'Fresh' }]);
     expect(writeCache).toHaveBeenCalledOnce();
     expect(writeCache.mock.calls[0][0].cursor).toEqual({ seconds: 80, nanoseconds: 0 });
     expect(onSnapshot).toHaveBeenCalledOnce();
@@ -272,13 +272,13 @@ test('failed background resync keeps cached items and falls back to delta listen
         version: 1,
         cursor: { seconds: 50, nanoseconds: 0 },
         fullSyncAt: oldTime,
-        items: [{ id: 'a1', key: 1, nama: 'Cached' }],
+        items: [{ id: 'a1', key: 1, name: 'Cached' }],
     };
 
     getDocsFromServer.mockRejectedValueOnce(new Error('network error'));
 
     const store = syncedList({
-        collectionRef: 'alamat-ref',
+        collectionRef: 'addresses-ref',
         readCache: () => cached,
         writeCache: vi.fn(),
         resyncIntervalMs: 30 * 24 * 60 * 60 * 1000,
@@ -301,7 +301,7 @@ test('offline cold start retries via backoff timer without an online event and c
         getDocsFromServer.mockRejectedValueOnce({ code: 'unavailable' });
 
         const store = syncedList({
-            collectionRef: 'alamat-ref',
+            collectionRef: 'addresses-ref',
             readCache: () => null,
             writeCache: vi.fn(),
         });
@@ -313,19 +313,19 @@ test('offline cold start retries via backoff timer without an online event and c
         expect(seen[1]).toEqual({ loading: false, failed: false, offline: true, items: [] });
 
         getDocsFromServer.mockResolvedValueOnce({
-            docs: [makeDoc('a1', { key: 1, nama: 'Recovered', updatedAt: { seconds: 10, nanoseconds: 0 } })],
+            docs: [makeDoc('a1', { key: 1, name: 'Recovered', updatedAt: { seconds: 10, nanoseconds: 0 } })],
         });
         await vi.advanceTimersByTimeAsync(3000);
 
         expect(getDocsFromServer).toHaveBeenCalledTimes(2);
-        expect(seen[2]).toEqual({ loading: false, failed: false, offline: false, items: [{ id: 'a1', key: 1, nama: 'Recovered' }] });
+        expect(seen[2]).toEqual({ loading: false, failed: false, offline: false, items: [{ id: 'a1', key: 1, name: 'Recovered' }] });
         unsubscribe();
 
         // Verify unsubscribing cancels the pending backoff timer.
         getDocsFromServer.mockClear();
         getDocsFromServer.mockRejectedValueOnce({ code: 'unavailable' });
         const store2 = syncedList({
-            collectionRef: 'alamat-ref',
+            collectionRef: 'addresses-ref',
             readCache: () => null,
             writeCache: vi.fn(),
         });
@@ -340,4 +340,53 @@ test('offline cold start retries via backoff timer without an online event and c
     } finally {
         vi.useRealTimers();
     }
+});
+
+test('uses custom fromData mapper on seed and delta snapshots while reading doc.data() once per doc', async () => {
+    const writeCache = vi.fn();
+    onSnapshot.mockReturnValue(() => {});
+    const seedDoc = {
+        id: 'a1',
+        data: vi.fn(() => ({ key: 1, rawName: 'Budi', updatedAt: { seconds: 10, nanoseconds: 0 } })),
+        metadata: { hasPendingWrites: false },
+    };
+    const deletedSeedDoc = {
+        id: 'a2',
+        data: vi.fn(() => ({ key: 2, rawName: 'Gone', updatedAt: { seconds: 20, nanoseconds: 0 }, deletedAt: { seconds: 20, nanoseconds: 0 } })),
+        metadata: { hasPendingWrites: false },
+    };
+    getDocsFromServer.mockResolvedValueOnce({ docs: [seedDoc, deletedSeedDoc] });
+
+    const store = syncedList({
+        collectionRef: 'addresses-ref',
+        readCache: () => null,
+        writeCache,
+        fromData: (data, id) => ({ id, key: data.key, name: data.rawName }),
+    });
+    const seen = [];
+    const unsubscribe = store.subscribe(v => seen.push(v));
+    await settle();
+
+    expect(seedDoc.data).toHaveBeenCalledOnce();
+    expect(deletedSeedDoc.data).toHaveBeenCalledOnce();
+    expect(seen[1].items).toEqual([{ id: 'a1', key: 1, name: 'Budi' }]);
+    expect(writeCache.mock.calls[0][0].cursor).toEqual({ seconds: 20, nanoseconds: 0 });
+
+    const deltaDoc = {
+        id: 'a3',
+        data: vi.fn(() => ({ key: 3, rawName: 'Siti', updatedAt: { seconds: 30, nanoseconds: 0 } })),
+        metadata: { hasPendingWrites: false },
+    };
+    const onDelta = onSnapshot.mock.calls[0][2];
+    onDelta({
+        docs: [
+            deltaDoc,
+            makeDoc('a1', { key: 1, rawName: 'Budi', updatedAt: { seconds: 35, nanoseconds: 0 }, deletedAt: { seconds: 35, nanoseconds: 0 } }),
+        ],
+    });
+
+    expect(deltaDoc.data).toHaveBeenCalledOnce();
+    expect(seen[2].items).toEqual([{ id: 'a3', key: 3, name: 'Siti' }]);
+    expect(writeCache.mock.calls[1][0].cursor).toEqual({ seconds: 35, nanoseconds: 0 });
+    unsubscribe();
 });

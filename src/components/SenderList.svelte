@@ -28,13 +28,13 @@
 {:else}
     <FormDialog {onClose}>
         <h2>Di daftar print</h2>
-        <Customer nama={address.nama} hp={address.hp} alamat={address.alamat} jumlah={toLabels(items).length} boxed />
+        <Customer name={address.name} phone={address.phone} address={address.address} amount={toLabels(items).length} boxed />
         <div class="senders">
             <p>Pengirim</p>
             {#each items as item (item.id)}
                 <div class="sender">
                     <div class="head">
-                        <p class="nama"><Icon name="store" />{item.pengirim.nama}</p>
+                        <p class="name"><Icon name="store" />{item.sender.name}</p>
                         <PrintItemCounter {item} />
                     </div>
                     <PrintItemButtons {item} onOpen={(type) => dialog = {type, item}} />
@@ -64,7 +64,7 @@
         gap: 10px;
     }
 
-    .nama {
+    .name {
         min-width: 0;
         display: flex;
         align-items: center;
@@ -74,7 +74,7 @@
         overflow-wrap: anywhere;
     }
 
-    .nama :global(svg) {
+    .name :global(svg) {
         color: var(--icon);
     }
 

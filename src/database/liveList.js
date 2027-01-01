@@ -3,9 +3,11 @@ import { onSnapshot } from 'firebase/firestore';
 
 const LOADING = { loading: true, failed: false, offline: false, items: [] };
 
+const defaultFromData = (data, id) => ({ ...data, id });
+
 // A store holding the current results of a query as plain records.
 // It listens only while something is subscribed, and forgets the data afterwards.
-export const liveList = (query, { readCache, writeCache } = {}) => readable(LOADING, set => {
+export const liveList = (query, { readCache, writeCache, fromData = defaultFromData } = {}) => readable(LOADING, set => {
     const cached = readCache?.();
     let hasSnapshot = false;
     let lastItems = cached ?? [];
@@ -31,7 +33,7 @@ export const liveList = (query, { readCache, writeCache } = {}) => readable(LOAD
             const confirmed = !fromCache && !hasPendingWrites;
 
             if (changed) {
-                lastItems = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
+                lastItems = snapshot.docs.map(doc => fromData(doc.data(), doc.id));
                 hasSnapshot = true;
                 cacheDirty = true;
             }

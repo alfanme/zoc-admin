@@ -2,30 +2,30 @@
     import Customer from './Customer.svelte'
     import Icon from './Icon.svelte'
 
-    export let penerima
+    export let recipient
     // The number of labels of this customer in the print list, or null while still loading.
-    export let jumlah
+    export let labelCount
     export let handleEdit
     export let handleSelect
 </script>
 
 <div class='card'>
-    <Customer nama={penerima.nama} hp={penerima.hp} alamat={penerima.alamat} short />
+    <Customer name={recipient.name} phone={recipient.phone} address={recipient.address} short />
 
     <div class='buttons-wrapper pair'>
-        <button on:click={handleEdit} class='button edit' aria-label='Ubah {penerima.nama}'>
+        <button on:click={handleEdit} class='button edit' aria-label='Ubah {recipient.name}'>
             <Icon name="square-pen" />Ubah
         </button>
-        {#if jumlah === null}
-            <button type="button" disabled class='button print' aria-busy='true' aria-label='Memuat status print {penerima.nama}'>
+        {#if labelCount === null}
+            <button type="button" disabled class='button print' aria-busy='true' aria-label='Memuat status print {recipient.name}'>
                 Memuat...
             </button>
-        {:else if jumlah}
-            <button on:click={handleSelect} class='button tinted print' aria-label='{penerima.nama}, di daftar print, {jumlah} label, lihat'>
-                <Icon name="list-checks" />Di daftar <span class="badge">{jumlah}</span>
+        {:else if labelCount}
+            <button on:click={handleSelect} class='button tinted print' aria-label='{recipient.name}, di daftar print, {labelCount} label, lihat'>
+                <Icon name="list-checks" />Di daftar <span class="badge">{labelCount}</span>
             </button>
         {:else}
-            <button on:click={handleSelect} class='button primary print' aria-label='Tambah print, {penerima.nama}'>
+            <button on:click={handleSelect} class='button primary print' aria-label='Tambah print, {recipient.name}'>
                 <Icon name="list-plus" />Tambah print
             </button>
         {/if}

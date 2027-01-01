@@ -1,5 +1,15 @@
 const CACHE_VERSION = 1;
-const CACHE_KEY = `zoc-admin:terpilih:v${CACHE_VERSION}:${import.meta.env.VITE_FIREBASE_PROJECT_ID || 'default'}`;
+const PROJECT_ID = import.meta.env.VITE_FIREBASE_PROJECT_ID || 'default';
+const CACHE_KEY = `zoc-admin:print-selection:v${CACHE_VERSION}:${PROJECT_ID}`;
+const LEGACY_CACHE_KEY = `zoc-admin:terpilih:v1:${PROJECT_ID}`;
+
+const removeLegacyCache = () => {
+    try {
+        localStorage.removeItem(LEGACY_CACHE_KEY);
+    } catch {
+        // Ignore storage errors while cleaning up legacy cache.
+    }
+};
 
 const isValidCache = (data) =>
     data !== null
@@ -20,6 +30,7 @@ export const readPrintSelectionCache = () => {
 };
 
 export const writePrintSelectionCache = (items) => {
+    removeLegacyCache();
     try {
         localStorage.setItem(CACHE_KEY, JSON.stringify({ version: CACHE_VERSION, items }));
     } catch {
@@ -33,4 +44,5 @@ export const clearPrintSelectionCache = () => {
     } catch {
         // Ignore storage errors on logout.
     }
+    removeLegacyCache();
 };

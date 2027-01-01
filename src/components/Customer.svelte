@@ -3,12 +3,12 @@
     import Icon from './Icon.svelte'
 
     // A customer looks the same everywhere: name, phone, address, sender, in this order.
-    export let nama
-    export let hp = ''
-    export let alamat = ''
-    export let pengirim = ''
+    export let name
+    export let phone = ''
+    export let address = ''
+    export let sender = ''
     // The number of labels to print, shown beside the name. The slot replaces it.
-    export let jumlah = 0
+    export let amount = 0
     // Cuts a long address after two lines.
     export let short = false
     // Puts the customer in a grey box, for popups.
@@ -17,28 +17,28 @@
 
 <div class="customer" class:boxed>
     <div class="head" class:centered={$$slots.default}>
-        <p class="nama">{nama}</p>
+        <p class="name">{name}</p>
         <slot>
-            {#if jumlah}
-                <span class="jumlah">{jumlah} label</span>
+            {#if amount}
+                <span class="amount">{amount} label</span>
             {/if}
         </slot>
     </div>
-    {#if hp}
-        <p class="line hp"><Icon name="phone" /><span>{hp}</span></p>
+    {#if phone}
+        <p class="line phone"><Icon name="phone" /><span>{phone}</span></p>
     {/if}
-    {#if alamat}
+    {#if address}
         <div class="line">
             <Icon name="map-pin" />
             {#if short}
-                <Address {alamat} {nama} />
+                <Address {address} {name} />
             {:else}
-                <p>{alamat}</p>
+                <p>{address}</p>
             {/if}
         </div>
     {/if}
-    {#if pengirim}
-        <p class="line"><Icon name="store" /><span>Pengirim: <b>{pengirim}</b></span></p>
+    {#if sender}
+        <p class="line"><Icon name="store" /><span>Pengirim: <b>{sender}</b></span></p>
     {/if}
 </div>
 
@@ -73,14 +73,14 @@
         }
     }
 
-    .nama {
+    .name {
         min-width: 0;
         font-size: 1rem;
         font-weight: 600;
         line-height: 1.25;
     }
 
-    .jumlah {
+    .amount {
         flex: none;
         padding: 6px 10px;
         border-radius: 20px;
@@ -105,7 +105,7 @@
         color: var(--icon);
     }
 
-    .hp {
+    .phone {
         color: var(--ink);
         font-weight: 500;
         font-variant-numeric: tabular-nums;

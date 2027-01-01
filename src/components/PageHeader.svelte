@@ -5,7 +5,7 @@
     export let title
 
     // A page opened from a bookmark has nothing to go back to.
-    const goBack = () => history.length > 1 ? pop() : replace('/alamat')
+    const goBack = () => history.length > 1 ? pop() : replace('/addresses')
 </script>
 
 <header>

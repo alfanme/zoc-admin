@@ -8,8 +8,8 @@ test('a label shows the recipient and the sender', () => {
         props: {
             tintColor: '#000',
             data: {
-                penerima: { nama: 'Budi', hp: '0812', alamat: 'Jl. Mawar 1' },
-                pengirim: { nama: 'Pempek Zaskia', hp: 'WA: 0857', keterangan: 'IG: @pempekzaskia' },
+                recipient: { name: 'Budi', phone: '0812', address: 'Jl. Mawar 1' },
+                sender: { name: 'Pempek Zaskia', phone: 'WA: 0857', details: 'IG: @pempekzaskia' },
             },
         },
     });

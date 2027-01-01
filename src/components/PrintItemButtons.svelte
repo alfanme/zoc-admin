@@ -5,7 +5,7 @@
     // Called with 'delete' or 'edit'.
     export let onOpen
 
-    $: label = `${item.penerima.nama}, pengirim ${item.pengirim.nama}`
+    $: label = `${item.recipient.name}, pengirim ${item.sender.name}`
 </script>
 
 <div class="pair">

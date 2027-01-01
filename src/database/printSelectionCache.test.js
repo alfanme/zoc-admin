@@ -10,7 +10,7 @@ beforeEach(() => {
     vi.restoreAllMocks();
 });
 
-const items = [{ id: 'p1', jumlah: 2, alamatId: 'a1', penerima: { nama: 'Budi' }, pengirim: { nama: 'Pempek Zaskia' } }];
+const items = [{ id: 'p1', amount: 2, addressId: 'a1', recipient: { name: 'Budi' }, sender: { name: 'Pempek Zaskia' } }];
 
 test('writes, reads, and clears valid cached print selection items', () => {
     expect(readPrintSelectionCache()).toBeNull();
@@ -21,15 +21,28 @@ test('writes, reads, and clears valid cached print selection items', () => {
     expect(readPrintSelectionCache()).toBeNull();
 });
 
+test('ignores legacy cache key on read and removes it on write and clear', () => {
+    const legacyKey = `zoc-admin:terpilih:v1:${import.meta.env.VITE_FIREBASE_PROJECT_ID || 'default'}`;
+    localStorage.setItem(legacyKey, JSON.stringify({ version: 1, items }));
+    expect(readPrintSelectionCache()).toBeNull();
+
+    writePrintSelectionCache(items);
+    expect(localStorage.getItem(legacyKey)).toBeNull();
+
+    localStorage.setItem(legacyKey, JSON.stringify({ version: 1, items }));
+    clearPrintSelectionCache();
+    expect(localStorage.getItem(legacyKey)).toBeNull();
+});
+
 test.each([
     ['invalid JSON', '{not json'],
     ['wrong version', JSON.stringify({ version: 2, items })],
     ['non-array items', JSON.stringify({ version: 1, items: {} })],
-    ['item missing id', JSON.stringify({ version: 1, items: [{ jumlah: 1 }] })],
+    ['item missing id', JSON.stringify({ version: 1, items: [{ amount: 1 }] })],
     ['null item', JSON.stringify({ version: 1, items: [null] })],
     ['non-string id', JSON.stringify({ version: 1, items: [{ id: 123 }] })],
 ])('rejects %s', (_, raw) => {
-    const key = `zoc-admin:terpilih:v1:${import.meta.env.VITE_FIREBASE_PROJECT_ID || 'default'}`;
+    const key = `zoc-admin:print-selection:v1:${import.meta.env.VITE_FIREBASE_PROJECT_ID || 'default'}`;
     localStorage.setItem(key, raw);
     expect(readPrintSelectionCache()).toBeNull();
 });

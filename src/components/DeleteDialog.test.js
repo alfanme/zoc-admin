@@ -2,7 +2,7 @@ import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { deleteAddress } from '../database/addressBook';
 import { removeFromPrintSelection } from '../database/printSelection';
-import Alamat from './Alamat.svelte';
+import AddressBook from './AddressBook.svelte';
 
 const { list } = vi.hoisted(() => ({
     list: (items) => ({
@@ -15,8 +15,8 @@ const { list } = vi.hoisted(() => ({
 vi.mock('../database/session', () => ({ logOut: vi.fn() }));
 vi.mock('../database/addressBook', () => ({
     addressBook: list([
-        { id: 'a1', nama: 'Budi', hp: '0812', alamat: 'Jl. Mawar 1' },
-        { id: 'a2', nama: 'Siti', hp: '0813', alamat: 'Jl. Melati 2' },
+        { id: 'a1', name: 'Budi', phone: '0812', address: 'Jl. Mawar 1' },
+        { id: 'a2', name: 'Siti', phone: '0813', address: 'Jl. Melati 2' },
     ]),
     searchAddresses: (items) => items,
     saveAddress: vi.fn(),
@@ -24,11 +24,11 @@ vi.mock('../database/addressBook', () => ({
 }));
 vi.mock('../database/printSelection', () => ({
     printSelection: list([
-        { id: 'p1', jumlah: 1, penerima: { nama: 'Budi' }, pengirim: { nama: 'Pempek Zaskia' } },
-        { id: 'p2', jumlah: 3, penerima: { nama: 'Siti' }, pengirim: { nama: 'Pempek Zaskia' } },
+        { id: 'p1', amount: 1, recipient: { name: 'Budi' }, sender: { name: 'Pempek Zaskia' } },
+        { id: 'p2', amount: 3, recipient: { name: 'Siti' }, sender: { name: 'Pempek Zaskia' } },
     ]),
-    isFor: (item, customer) => item.penerima.nama === customer.nama,
-    toLabels: (items) => items.flatMap(item => Array(item.jumlah).fill(item)),
+    isFor: (item, customer) => item.recipient.name === customer.name,
+    toLabels: (items) => items.flatMap(item => Array(item.amount).fill(item)),
     addToPrintSelection: vi.fn(),
     removeFromPrintSelection: vi.fn(),
     clearPrintSelection: vi.fn(),
@@ -42,7 +42,7 @@ const dialog = () => document.querySelector('dialog');
 let page;
 beforeEach(() => {
     vi.resetAllMocks();
-    page = mount(Alamat, { target: document.body });
+    page = mount(AddressBook, { target: document.body });
     flushSync();
 });
 afterEach(() => unmount(page));

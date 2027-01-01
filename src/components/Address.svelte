@@ -1,8 +1,8 @@
 <script>
     import {cutWords} from './cutWords'
 
-    export let alamat
-    export let nama
+    export let address
+    export let name
 
     let isOpen = false
 
@@ -56,13 +56,13 @@
 </script>
 
 <div>
-    <p use:twoLines={[alamat, isOpen]}>
+    <p use:twoLines={[address, isOpen]}>
         <span></span>
         <button
             hidden
             type="button"
             aria-expanded={isOpen}
-            aria-label="{isOpen ? 'Ringkas alamat' : 'Lihat alamat lengkap'} {nama}"
+            aria-label="{isOpen ? 'Ringkas alamat' : 'Lihat alamat lengkap'} {name}"
             on:click={() => isOpen = !isOpen}
         >{isOpen ? 'Ringkas' : 'Selengkapnya'}</button>
     </p>

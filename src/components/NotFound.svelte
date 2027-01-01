@@ -6,7 +6,7 @@
 
 <div>
     <h1>Halaman tidak ditemukan</h1>
-    <a class="button" href={$isLogged ? '/alamat' : '/login'} use:link><Icon name="arrow-left" />Kembali</a>
+    <a class="button" href={$isLogged ? '/addresses' : '/login'} use:link><Icon name="arrow-left" />Kembali</a>
 </div>
 
 <style>

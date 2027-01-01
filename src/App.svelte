@@ -2,7 +2,7 @@
 	import Router, {replace, router} from 'svelte-spa-router'
 	import {wrap} from 'svelte-spa-router/wrap'
 	import Login from './components/Login.svelte'
-	import Alamat from './components/Alamat.svelte'
+	import AddressBook from './components/AddressBook.svelte'
 	import Printable from './components/Printable.svelte'
 	import NotFound from './components/NotFound.svelte'
 	import KeepLoaded from './components/KeepLoaded.svelte'
@@ -10,12 +10,14 @@
 	import Toasts from './components/Toasts.svelte'
 	import {isLogged, redirectFor} from './database/session'
 
-	const redirect = (logged) => {
-		const target = redirectFor(logged, router.location)
+	const redirect = (logged, location) => {
+		const target = redirectFor(logged, location)
 		if (target) replace(target)
 	}
 
-	$: if ($isLogged !== undefined) redirect($isLogged)
+	$effect(() => {
+		if ($isLogged !== undefined) redirect($isLogged, router.location)
+	})
 
 	const routes = {
 		'/login': wrap({
@@ -25,8 +27,8 @@
 			]
 		}),
 		// The print list is part of the same page, so going back keeps the search and scroll position.
-		'/alamat/:panel?': wrap({
-			component: Alamat,
+		'/addresses/:panel?': wrap({
+			component: AddressBook,
 			conditions: [
 				(detail) => ($isLogged)
 			]
