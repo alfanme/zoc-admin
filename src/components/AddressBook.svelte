@@ -89,8 +89,8 @@
         for (const item of items) {
             const count = toLabels([item]).length
             total += count
-            if (item.alamatId) {
-                byId.set(item.alamatId, (byId.get(item.alamatId) ?? 0) + count)
+            if (item.addressId) {
+                byId.set(item.addressId, (byId.get(item.addressId) ?? 0) + count)
             } else {
                 legacy.push({ item, count })
             }
@@ -139,12 +139,12 @@
                     <Notice kind="stop" title="Gagal memuat pelanggan" alert>Muat ulang halaman ini.</Notice>
                 {:else}
                     <p class='found'>{activeSearch ? `${filtered.length} dari ` : ''}{$addressBook.items.length} pelanggan</p>
-                    <div class='alamat-wrapper'>
+                    <div class='address-list'>
                         {#if filtered.length}
                             {#each visible as address (address.id)}
                                 <AddressCard
-                                    penerima={address}
-                                    jumlah={$printSelection.loading ? null : countLabels(address)}
+                                    recipient={address}
+                                    labelCount={$printSelection.loading ? null : countLabels(address)}
                                     handleEdit={() => dialog = {type: 'edit', address}}
                                     handleSelect={() => dialog = {type: countLabels(address) ? 'senders' : 'select', address}}
                                 />
@@ -182,7 +182,7 @@
         onDelete={() => deleteAddress(dialog.address.id)}
         onClose={closeDialog}
     >
-        <Customer nama={dialog.address.nama} hp={dialog.address.hp} alamat={dialog.address.alamat} boxed />
+        <Customer name={dialog.address.name} phone={dialog.address.phone} address={dialog.address.address} boxed />
         {#if countLabels(dialog.address)}
             <Notice kind="warn" title="Masih ada di daftar print">
                 {countLabels(dialog.address)} label tetap tercetak, kecuali dihapus juga dari daftar print.
@@ -282,7 +282,7 @@
         justify-content: center;
     }
 
-    .alamat-wrapper {
+    .address-list {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(min(21.25rem, 100%), 1fr));
         gap: 16px;

@@ -5,14 +5,14 @@
 
 <div style="--tint-color: {tintColor}">
     <p class="bold underline">PENERIMA</p>
-    <p class="bold">{data.penerima.nama}</p>
-    <p class="bold">Hp. {data.penerima.hp}</p>
-    <p>{data.penerima.alamat}</p>
+    <p class="bold">{data.recipient.name}</p>
+    <p class="bold">Hp. {data.recipient.phone}</p>
+    <p>{data.recipient.address}</p>
     <br>
     <p class="bold underline">PENGIRIM</p>
-    <p class="bold">{data.pengirim.nama}</p>
-    <p>{data.pengirim.hp}</p>
-    <p>{data.pengirim.keterangan}</p>
+    <p class="bold">{data.sender.name}</p>
+    <p>{data.sender.phone}</p>
+    <p>{data.sender.details}</p>
 </div>
 
 <style>

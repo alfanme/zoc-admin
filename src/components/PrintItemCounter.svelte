@@ -6,7 +6,7 @@
     export let item
 
     // It stops at 1, so only "Hapus" can take someone off the list.
-    $: isLowest = item.jumlah <= 1
+    $: isLowest = item.amount <= 1
 
     const change = async (by) => {
         try {
@@ -18,12 +18,12 @@
     }
 </script>
 
-<div role="group" aria-label="Jumlah label {item.penerima.nama}, pengirim {item.pengirim.nama}">
+<div role="group" aria-label="Jumlah label {item.recipient.name}, pengirim {item.sender.name}">
     <!-- Not "disabled": that would drop keyboard focus when the count reaches 1. -->
     <button type="button" class="button" aria-label="Kurangi label" aria-disabled={isLowest} on:click={() => isLowest || change(-1)}>
         <Icon name="minus" />
     </button>
-    <p role="status">{item.jumlah}<span> label</span></p>
+    <p role="status">{item.amount}<span> label</span></p>
     <button type="button" class="button" aria-label="Tambah label" on:click={() => change(1)}>
         <Icon name="plus" />
     </button>

@@ -1,5 +1,15 @@
 const CACHE_VERSION = 1;
-const CACHE_KEY = `zoc-admin:alamat:v${CACHE_VERSION}:${import.meta.env.VITE_FIREBASE_PROJECT_ID || 'default'}`;
+const PROJECT_ID = import.meta.env.VITE_FIREBASE_PROJECT_ID || 'default';
+const CACHE_KEY = `zoc-admin:addresses:v${CACHE_VERSION}:${PROJECT_ID}`;
+const LEGACY_CACHE_KEY = `zoc-admin:alamat:v1:${PROJECT_ID}`;
+
+const removeLegacyCache = () => {
+    try {
+        localStorage.removeItem(LEGACY_CACHE_KEY);
+    } catch {
+        // Ignore storage errors while cleaning up legacy cache.
+    }
+};
 
 const isValidCache = (data) =>
     data !== null
@@ -25,6 +35,7 @@ export const readAddressCache = () => {
 };
 
 export const writeAddressCache = (data) => {
+    removeLegacyCache();
     try {
         localStorage.setItem(CACHE_KEY, JSON.stringify(data));
     } catch {
@@ -38,4 +49,5 @@ export const clearAddressCache = () => {
     } catch {
         // Ignore storage errors on logout.
     }
+    removeLegacyCache();
 };

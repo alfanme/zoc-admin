@@ -19,7 +19,7 @@ vi.mock('svelte-sonner', () => ({
 vi.mock('../database/session', () => ({ logOut: vi.fn() }));
 vi.mock('../database/addressBook', () => ({ addressBook: list([]), searchAddresses: (items) => items }));
 vi.mock('../database/printSelection', () => ({
-    printSelection: list([{ id: 'p1', jumlah: 1, penerima: { nama: 'Budi' }, pengirim: { nama: 'Pempek Zaskia' } }]),
+    printSelection: list([{ id: 'p1', amount: 1, recipient: { name: 'Budi' }, sender: { name: 'Pempek Zaskia' } }]),
     isFor: () => false,
     toLabels: (items) => items,
     clearPrintSelection: vi.fn(),

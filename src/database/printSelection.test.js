@@ -1,7 +1,7 @@
-import { addDoc, doc, onSnapshot, updateDoc, writeBatch } from 'firebase/firestore';
+import { addDoc, doc, increment, onSnapshot, updateDoc, writeBatch } from 'firebase/firestore';
 import { get } from 'svelte/store';
 import { beforeEach, expect, test, vi } from 'vitest';
-import { addToPrintSelection, clearPrintSelection, countCustomers, downloadPdf, printSelection, toLabels, updatePrintItem } from './printSelection';
+import { addToPrintSelection, changeAmount, clearPrintSelection, countCustomers, downloadPdf, fromPrintItemData, isFor, printSelection, toLabels, updatePrintItem } from './printSelection';
 import { readPrintSelectionCache, writePrintSelectionCache } from './printSelectionCache';
 
 vi.mock('./firebase', () => ({ db: {} }));
@@ -24,30 +24,41 @@ beforeEach(() => {
     localStorage.clear();
 });
 
-const penerima = { id: 'a1', key: 1, nama: 'Budi', hp: '0812', alamat: 'Jl. Mawar 1' };
-const pengirim = { nama: 'Pempek Zaskia', hp: '', keterangan: '' };
+const recipient = { id: 'a1', key: 1, name: 'Budi', phone: '0812', address: 'Jl. Mawar 1' };
+const sender = { name: 'Pempek Zaskia', phone: '', details: '' };
 
-test.each([-1, 0, 1.5, null, '2'])('an amount of %j is rejected and not saved', async (jumlah) => {
-    await expect(addToPrintSelection({ penerima, pengirim, jumlah })).rejects.toThrow('Jumlah');
+test.each([-1, 0, 1.5, null, '2'])('an amount of %j is rejected and not saved', async (amount) => {
+    await expect(addToPrintSelection({ recipient, sender, amount })).rejects.toThrow('Jumlah');
     expect(addDoc).not.toHaveBeenCalled();
-    await expect(updatePrintItem('p1', { pengirim, jumlah })).rejects.toThrow('Jumlah');
+    await expect(updatePrintItem('p1', { sender, amount })).rejects.toThrow('Jumlah');
     expect(updateDoc).not.toHaveBeenCalled();
 });
 
-test('a valid choice is saved with only the recipient details', async () => {
-    await addToPrintSelection({ penerima, pengirim, jumlah: 2 });
+test('a valid choice is saved with only the recipient details using Firestore field names', async () => {
+    await addToPrintSelection({ recipient, sender, amount: 2 });
     expect(addDoc.mock.calls[0][1]).toEqual({
         key: expect.any(Number),
         jumlah: 2,
         alamatId: 'a1',
         penerima: { nama: 'Budi', hp: '0812', alamat: 'Jl. Mawar 1' },
-        pengirim,
+        pengirim: { nama: 'Pempek Zaskia', hp: '', keterangan: '' },
+    });
+});
+
+test('updating a print item writes Firestore field names', async () => {
+    await updatePrintItem('p1', {
+        sender: { name: 'Toko Melati', phone: 'HP. 0813', details: 'IG: @tokomelati' },
+        amount: 4,
+    });
+    expect(updateDoc.mock.calls[0][1]).toEqual({
+        pengirim: { nama: 'Toko Melati', hp: 'HP. 0813', keterangan: 'IG: @tokomelati' },
+        jumlah: 4,
     });
 });
 
 test('a failed save reaches the caller', async () => {
     addDoc.mockRejectedValue(new Error('permission-denied'));
-    await expect(addToPrintSelection({ penerima, pengirim, jumlah: 1 })).rejects.toThrow('permission-denied');
+    await expect(addToPrintSelection({ recipient, sender, amount: 1 })).rejects.toThrow('permission-denied');
 });
 
 test('clearing removes exactly the items that were shown, all at once', async () => {
@@ -60,16 +71,16 @@ test('clearing removes exactly the items that were shown, all at once', async ()
 });
 
 test('a customer with two senders counts as one customer', () => {
-    const siti = { ...penerima, nama: 'Siti' };
-    expect(countCustomers([{ penerima }, { penerima: { ...penerima } }, { penerima: siti }])).toBe(2);
+    const siti = { ...recipient, name: 'Siti' };
+    expect(countCustomers([{ recipient }, { recipient: { ...recipient } }, { recipient: siti }])).toBe(2);
 });
 
 test('each address is repeated by its amount, and old bad rows do not break printing', () => {
-    const items = [2, -1, 1.5, null].map((jumlah, id) => ({ id, jumlah }));
+    const items = [2, -1, 1.5, null].map((amount, id) => ({ id, amount }));
     expect(toLabels(items).map(label => label.id)).toEqual([0, 0, 2, 3]);
 });
 
-test('the list goes from loading to plain records, and is forgotten afterwards', () => {
+test('the list maps Firestore docs to English records, goes from loading to records, and is forgotten afterwards', () => {
     const stopListening = vi.fn();
     onSnapshot.mockReturnValue(stopListening);
     let value;
@@ -81,8 +92,33 @@ test('the list goes from loading to plain records, and is forgotten afterwards',
     expect(value).toEqual({ loading: false, failed: false, offline: true, items: [] });
     answer({ docs: [], empty: true, metadata: { fromCache: false } });
     expect(value.offline).toBe(false);
-    answer({ docs: [{ id: 'x', data: () => ({ jumlah: 1 }) }], empty: false, metadata: { fromCache: true } });
-    expect(value).toEqual({ loading: false, failed: false, offline: false, items: [{ id: 'x', jumlah: 1 }] });
+    answer({
+        docs: [{
+            id: 'x',
+            data: () => ({
+                key: 10,
+                jumlah: 1,
+                alamatId: 'a1',
+                penerima: { nama: 'Budi', hp: '0812', alamat: 'Jl. Mawar 1' },
+                pengirim: { nama: 'Pempek Zaskia', hp: 'WA: 0857', keterangan: 'IG: @pempekzaskia' },
+            }),
+        }],
+        empty: false,
+        metadata: { fromCache: true },
+    });
+    expect(value).toEqual({
+        loading: false,
+        failed: false,
+        offline: false,
+        items: [{
+            id: 'x',
+            key: 10,
+            amount: 1,
+            addressId: 'a1',
+            recipient: { name: 'Budi', phone: '0812', address: 'Jl. Mawar 1' },
+            sender: { name: 'Pempek Zaskia', phone: 'WA: 0857', details: 'IG: @pempekzaskia' },
+        }],
+    });
 
     unsubscribe();
     expect(stopListening).toHaveBeenCalled();
@@ -110,13 +146,13 @@ test('a metadata-only snapshot with no doc changes does not emit again', () => {
     answer({ docs, empty: false, metadata: { fromCache: true }, docChanges: () => [{ type: 'added' }] });
     answer({ docs, empty: false, metadata: { fromCache: false }, docChanges: () => [] });
     expect(seen).toHaveLength(2);
-    expect(seen[1]).toEqual({ loading: false, failed: false, offline: false, items: [{ id: 'x', jumlah: 1 }] });
+    expect(seen[1]).toEqual({ loading: false, failed: false, offline: false, items: [{ id: 'x', amount: 1 }] });
 
     unsubscribe();
 });
 
 test('warm start emits cached items immediately and clears them if the first server snapshot is empty', () => {
-    const cachedItems = [{ id: 'p1', jumlah: 2 }];
+    const cachedItems = [{ id: 'p1', amount: 2 }];
     writePrintSelectionCache(cachedItems);
     onSnapshot.mockReturnValue(() => {});
 
@@ -133,7 +169,7 @@ test('warm start emits cached items immediately and clears them if the first ser
 });
 
 test('warm start ignores an unconfirmed empty cache snapshot until the server confirms', () => {
-    const cachedItems = [{ id: 'p1', jumlah: 2 }];
+    const cachedItems = [{ id: 'p1', amount: 2 }];
     writePrintSelectionCache(cachedItems);
     onSnapshot.mockReturnValue(() => {});
 
@@ -175,7 +211,7 @@ test('writes cache only on server-confirmed snapshots and avoids duplicate emit 
     // Server-confirmed snapshot with no doc changes persists cache without emitting again.
     answer({ docs, empty: false, metadata: { fromCache: false, hasPendingWrites: false }, docChanges: () => [] });
     expect(seen).toHaveLength(2);
-    expect(readPrintSelectionCache()).toEqual([{ id: 'p1', jumlah: 3 }]);
+    expect(readPrintSelectionCache()).toEqual([{ id: 'p1', amount: 3 }]);
 
     unsubscribe();
 });
@@ -185,4 +221,44 @@ test('a refused PDF request is an error', async () => {
     await expect(downloadPdf()).rejects.toThrow('500');
     expect(fetch.mock.calls[0][1].headers.Authorization).toBe('Bearer token');
     vi.unstubAllGlobals();
+});
+
+test('fromPrintItemData handles null, partial, and legacy fields without throwing', () => {
+    expect(fromPrintItemData(null, 'p0')).toEqual({ id: 'p0' });
+    expect(fromPrintItemData({ penerima: null, pengirim: null, jumlah: null }, 'p1')).toEqual({
+        id: 'p1',
+        amount: null,
+    });
+    expect(fromPrintItemData({ penerima: { nama: 'Budi' }, pengirim: { nama: 'Toko' }, jumlah: -1 }, 'p2')).toEqual({
+        id: 'p2',
+        amount: -1,
+        recipient: { name: 'Budi', phone: '', address: '' },
+        sender: { name: 'Toko', phone: '', details: '' },
+    });
+    expect(fromPrintItemData({ jumlah: 1.5 }, 'p3')).toEqual({ id: 'p3', amount: 1.5 });
+});
+
+test('isFor matches by addressId first, falls back to details on legacy items, and handles missing recipient', () => {
+    expect(isFor({ addressId: 'a1', recipient: { name: 'Other' } }, { id: 'a1', name: 'Budi' })).toBe(true);
+    expect(isFor({ addressId: 'a2', recipient }, { id: 'a1', ...recipient })).toBe(false);
+    expect(isFor({ recipient: { name: 'Budi', phone: '', address: '' } }, { id: 'a1', name: 'Budi' })).toBe(true);
+    expect(isFor({}, { id: 'a1', name: 'Budi' })).toBe(false);
+});
+
+test('addToPrintSelection fills missing recipient phone and address with empty strings', async () => {
+    await addToPrintSelection({ recipient: { id: 'a1', name: 'Budi' }, sender, amount: 1 });
+    expect(addDoc.mock.calls[0][1]).toEqual({
+        key: expect.any(Number),
+        jumlah: 1,
+        alamatId: 'a1',
+        penerima: { nama: 'Budi', hp: '', alamat: '' },
+        pengirim: { nama: 'Pempek Zaskia', hp: '', keterangan: '' },
+    });
+});
+
+test('changeAmount increments jumlah on the Firestore document', async () => {
+    doc.mockImplementation((db, col, id) => `${col}/${id}`);
+    increment.mockImplementation(by => `INC(${by})`);
+    await changeAmount('p1', -1);
+    expect(updateDoc).toHaveBeenCalledExactlyOnceWith('terpilih/p1', { jumlah: 'INC(-1)' });
 });

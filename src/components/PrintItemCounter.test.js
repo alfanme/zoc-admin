@@ -6,8 +6,8 @@ import PrintItemCounter from './PrintItemCounter.svelte';
 vi.mock('../database/printSelection', () => ({ changeAmount: vi.fn() }));
 
 let counter;
-const open = (jumlah) => {
-    const item = { id: 'p1', jumlah, penerima: { nama: 'Budi' }, pengirim: { nama: 'Pempek Zaskia' } };
+const open = (amount) => {
+    const item = { id: 'p1', amount, recipient: { name: 'Budi' }, sender: { name: 'Pempek Zaskia' } };
     counter = mount(PrintItemCounter, { target: document.body, props: { item } });
     flushSync();
     return document.querySelectorAll('button');

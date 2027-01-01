@@ -3,15 +3,15 @@
     import PrintItemButtons from './PrintItemButtons.svelte'
     import PrintItemCounter from './PrintItemCounter.svelte'
 
-    export let data
+    export let item
     export let onOpen
 </script>
 
 <div class="card">
-    <Customer {...data.penerima} pengirim={data.pengirim.nama} short>
-        <PrintItemCounter item={data} />
+    <Customer {...item.recipient} sender={item.sender.name} short>
+        <PrintItemCounter {item} />
     </Customer>
-    <PrintItemButtons item={data} {onOpen} />
+    <PrintItemButtons {item} {onOpen} />
 </div>
 
 <style>

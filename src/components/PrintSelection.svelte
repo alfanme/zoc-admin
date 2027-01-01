@@ -56,7 +56,7 @@
             <Notice kind="stop" title="Gagal memuat daftar print" alert>Muat ulang halaman ini.</Notice>
         {:else if $printSelection.items.length}
             {#each $printSelection.items as item (item.id)}
-                <PrintItemCard data={item} onOpen={(type) => dialog = {type, item}} />
+                <PrintItemCard {item} onOpen={(type) => dialog = {type, item}} />
             {/each}
             <button class="button plain soft-danger" on:click={() => dialog = {type: 'clear'}}>
                 <Icon name="list-x" />Kosongkan daftar
@@ -91,8 +91,8 @@
         onClose={() => dialog = null}
     >
         <Customer
-            nama="{customerCount} pelanggan"
-            jumlah={labelCount}
+            name="{customerCount} pelanggan"
+            amount={labelCount}
             boxed
         />
         <Notice kind="warn" title="Daftar ini dipakai semua admin">Daftar print admin lain ikut kosong.</Notice>

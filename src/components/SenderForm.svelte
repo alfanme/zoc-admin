@@ -12,28 +12,28 @@
     export let isCustom = false
     export let onClose
 
-    const PEMPEK_ZASKIA = {
-        nama: 'Pempek Zaskia',
-        hp: 'WA: +62 857-5872-1955',
-        keterangan: 'IG: @pempekzaskia'
+    const DEFAULT_SENDER = {
+        name: 'Pempek Zaskia',
+        phone: 'WA: +62 857-5872-1955',
+        details: 'IG: @pempekzaskia'
     }
 
     // Only phone numbers typed here are saved with "HP." in front.
     const PHONE_MARK = /^HP\. /
 
-    let nama = '', hp = '', keterangan = ''
-    let jumlah = 1
+    let name = '', phone = '', details = ''
+    let amount = 1
 
     if (item) {
-        jumlah = item.jumlah
-        isCustom = item.pengirim.nama !== PEMPEK_ZASKIA.nama || item.pengirim.hp !== PEMPEK_ZASKIA.hp
+        amount = item.amount
+        isCustom = item.sender.name !== DEFAULT_SENDER.name || item.sender.phone !== DEFAULT_SENDER.phone
         if (isCustom) {
-            ({nama, hp, keterangan} = item.pengirim)
-            hp = hp.replace(PHONE_MARK, '')
+            ({name, phone, details} = item.sender)
+            phone = phone.replace(PHONE_MARK, '')
         }
     }
 
-    const {nama: customer, hp: phone, alamat} = address ?? item.penerima
+    const {name: customerName, phone: customerPhone, address: customerAddress} = address ?? item.recipient
     let field
 
     // Counts as typing, so the form does not close by accident afterwards.
@@ -43,28 +43,28 @@
     }
 
     const handleSave = () => {
-        const pengirim = isCustom
-            ? {nama, hp: hp ? `HP. ${hp}` : '', keterangan}
-            : PEMPEK_ZASKIA
+        const sender = isCustom
+            ? {name, phone: phone ? `HP. ${phone}` : '', details}
+            : DEFAULT_SENDER
 
         return item
-            ? updatePrintItem(item.id, {pengirim, jumlah})
-            : addToPrintSelection({penerima: address, pengirim, jumlah})
+            ? updatePrintItem(item.id, {sender, amount})
+            : addToPrintSelection({recipient: address, sender, amount})
     }
 </script>
 
 <FormDialog
     submitLabel={item ? 'Simpan' : 'Tambah'}
-    successMessage={item ? 'Label diperbarui' : `${customer} masuk daftar print`}
+    successMessage={item ? 'Label diperbarui' : `${customerName} masuk daftar print`}
     onSave={handleSave}
     {onClose}
 >
     <h2>{title}</h2>
-    <Customer nama={customer} hp={phone} {alamat} boxed />
+    <Customer name={customerName} phone={customerPhone} address={customerAddress} boxed />
 
     <fieldset>
         <legend>Pengirim</legend>
-        {#each [PEMPEK_ZASKIA.nama, 'Pengirim lain'] as label, i}
+        {#each [DEFAULT_SENDER.name, 'Pengirim lain'] as label, i}
             <label class="option">
                 <input type="radio" value={i === 1} bind:group={isCustom}>
                 {label}
@@ -73,17 +73,17 @@
     </fieldset>
 
     {#if isCustom}
-        <label>Nama pengirim<input class="field" bind:value={nama} type="text" placeholder="Contoh: Toko Melati" required></label>
-        <label>No. HP pengirim (boleh kosong)<input class="field" bind:value={hp} type="text" inputmode="tel" placeholder="Contoh: 0812-3456-7890"></label>
-        <label>Keterangan (boleh kosong)<input class="field" bind:value={keterangan} type="text" placeholder="Contoh: IG: @tokomelati"></label>
+        <label>Nama pengirim<input class="field" bind:value={name} type="text" placeholder="Contoh: Toko Melati" required></label>
+        <label>No. HP pengirim (boleh kosong)<input class="field" bind:value={phone} type="text" inputmode="tel" placeholder="Contoh: 0812-3456-7890"></label>
+        <label>Keterangan (boleh kosong)<input class="field" bind:value={details} type="text" placeholder="Contoh: IG: @tokomelati"></label>
     {/if}
 
-    <label for="jumlah">Jumlah label</label>
+    <label for="amount">Jumlah label</label>
     <div class="amount-wrapper">
-        <button type="button" on:click={() => step(() => field.stepDown())} class="button" aria-label="Kurangi" aria-disabled={!(jumlah > 1)}>
+        <button type="button" on:click={() => step(() => field.stepDown())} class="button" aria-label="Kurangi" aria-disabled={!(amount > 1)}>
             <Icon name="minus" />
         </button>
-        <input class="field" id="jumlah" type="number" min="1" step="1" required bind:value={jumlah} bind:this={field}>
+        <input class="field" id="amount" type="number" min="1" step="1" required bind:value={amount} bind:this={field}>
         <button type="button" on:click={() => step(() => field.stepUp())} class="button" aria-label="Tambah jumlah">
             <Icon name="plus" />
         </button>
