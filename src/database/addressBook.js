@@ -85,7 +85,7 @@ export const saveAddress = async ({ id, ...record }) => {
     const phone = record.phone?.trim();
     const address = record.address?.trim();
     if (!name || !phone || !address) {
-        throw new Error('Nama, No. Hp, dan alamat wajib diisi.');
+        throw new Error('Nama, No. HP, dan alamat wajib diisi.');
     }
 
     if (id) {
