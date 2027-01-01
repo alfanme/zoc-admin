@@ -5,4 +5,4 @@ This web dashboard is used to manage customer addresses across different devices
 All admins are able to add, edit, delete, and select addresses to print.
 
 ## Database
-We use firestore for database and firebase authentication for admin login system.
+We use Firestore for the database and Firebase Authentication for the admin login system.

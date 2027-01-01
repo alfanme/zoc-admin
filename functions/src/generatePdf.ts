@@ -160,7 +160,7 @@ export const generatePdf = onRequest({
     );
     response.setHeader("Access-Control-Expose-Headers", "Content-Disposition");
     response.send(Buffer.concat(chunks));
-    logger.info(`Successfully generating PDF - ${fileName}`);
+    logger.info(`Successfully generated PDF - ${fileName}`);
   } catch (error) {
     logger.error("Error generating PDF", error);
     response.status(500).send("Could not generate the PDF");
