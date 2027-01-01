@@ -33,5 +33,7 @@ export const getToken = () => auth.currentUser.getIdToken();
 // Where to send someone who is on a page they can't use, or undefined to stay.
 export const redirectFor = (isLogged, location) => {
     if (!isLogged) return location === '/login' ? undefined : '/login';
-    return location === '/login' || location === '/' ? '/alamat' : undefined;
+    if (location === '/login' || location === '/' || location === '/alamat' || location === '/alamat/') return '/addresses';
+    if (location === '/alamat/daftar' || location === '/alamat/daftar/') return '/addresses/print-list';
+    return undefined;
 };

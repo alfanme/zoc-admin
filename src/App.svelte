@@ -10,12 +10,14 @@
 	import Toasts from './components/Toasts.svelte'
 	import {isLogged, redirectFor} from './database/session'
 
-	const redirect = (logged) => {
-		const target = redirectFor(logged, router.location)
+	const redirect = (logged, location) => {
+		const target = redirectFor(logged, location)
 		if (target) replace(target)
 	}
 
-	$: if ($isLogged !== undefined) redirect($isLogged)
+	$effect(() => {
+		if ($isLogged !== undefined) redirect($isLogged, router.location)
+	})
 
 	const routes = {
 		'/login': wrap({
@@ -25,7 +27,7 @@
 			]
 		}),
 		// The print list is part of the same page, so going back keeps the search and scroll position.
-		'/alamat/:panel?': wrap({
+		'/addresses/:panel?': wrap({
 			component: AddressBook,
 			conditions: [
 				(detail) => ($isLogged)

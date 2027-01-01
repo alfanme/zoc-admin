@@ -16,7 +16,7 @@
     import Offline from './Offline.svelte'
     import Icon from './Icon.svelte'
 
-    // From the router: 'daftar' opens the print list on screens too small to show it beside the customers.
+    // From the router: 'print-list' opens the print list on screens too small to show it beside the customers.
     export let params = undefined
 
     const PAGE_SIZE = 40
@@ -165,7 +165,7 @@
     </section>
     <div class="dock pair">
         <button class="button" on:click={() => dialog = {type: 'add'}}><Icon name="user-plus" />Pelanggan baru</button>
-        <button class="button primary" aria-label="Lihat daftar print, {labelCount} label" on:click={() => push('/alamat/daftar')}>
+        <button class="button primary" aria-label="Lihat daftar print, {labelCount} label" on:click={() => push('/addresses/print-list')}>
             <Icon name="list" />Daftar print <span class="badge">{labelCount}</span>
         </button>
     </div>
